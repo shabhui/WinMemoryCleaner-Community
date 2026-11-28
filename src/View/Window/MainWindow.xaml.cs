@@ -415,7 +415,12 @@ namespace WinMemoryCleaner
         }
         private void OnLanguageChanged() { if (!_closed) RefreshColumnHeaders(); }
         private void OnWindowVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) { UpdateDemand(); }
-        private void OnWindowStateChanged(object sender, EventArgs e) { UpdateDemand(); }
+        private void OnWindowStateChanged(object sender, EventArgs e)
+        {
+            if (WindowResizeGrip != null)
+                WindowResizeGrip.Visibility = _viewModel.CompactMode || WindowState == WindowState.Maximized ? Visibility.Collapsed : Visibility.Visible;
+            UpdateDemand();
+        }
         private void CloseToTheNotificationArea() { Hide(); ShowInTaskbar = false; }
         private void OnCloseButtonClick(object sender, RoutedEventArgs e)
         {
@@ -440,6 +445,7 @@ namespace WinMemoryCleaner
             {
                 _viewModel.ResetSettingsToDefaultConfigurationCommand.Execute(null);
                 Monitoring.ReloadOptions();
+                if (_settings != null) _settings.SyncThemeSelection();
             }
             SetFocusTo(Optimize);
         }
@@ -463,9 +469,14 @@ namespace WinMemoryCleaner
         }
         private void OnWindowMouseDown(object sender, MouseButtonEventArgs e)
         {
-            // Only the title bar drags. Table selection, scrolling and text editing retain focus.
-            if (e.ChangedButton == MouseButton.Left && e.GetPosition(this).Y < 58 && e.LeftButton == MouseButtonState.Pressed)
-                DragMove();
+            // Only the title bar drags or toggles maximize; buttons and checkboxes handle their own clicks.
+            if (e.ChangedButton != MouseButton.Left || e.GetPosition(this).Y >= 52) return;
+            if (e.ClickCount == 2 && !_viewModel.CompactMode)
+            {
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                return;
+            }
+            if (e.LeftButton == MouseButtonState.Pressed) DragMove();
         }
         private static void SetFocusTo(UIElement element)
         {

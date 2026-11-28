@@ -15,12 +15,16 @@ namespace WinMemoryCleaner
         {
             InitializeComponent();
             DataContextChanged += OnContextChanged;
-            DarkTheme.IsChecked = ThemeManager.Theme == Enums.Theme.Dark;
-            LightTheme.IsChecked = ThemeManager.Theme == Enums.Theme.Light;
+            SyncThemeSelection();
             var handler = new MouseButtonEventHandler(OnSliderMouseDown);
             FontSizeSlider.AddHandler(PreviewMouseLeftButtonDownEvent, handler, true);
             AutoOptimizationIntervalSlider.AddHandler(PreviewMouseLeftButtonDownEvent, handler, true);
             AutoOptimizationMemoryUsageSlider.AddHandler(PreviewMouseLeftButtonDownEvent, handler, true);
+        }
+        internal void SyncThemeSelection()
+        {
+            DarkTheme.IsChecked = ThemeManager.Theme == Enums.Theme.Dark;
+            LightTheme.IsChecked = ThemeManager.Theme == Enums.Theme.Light;
         }
         private void OnContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {

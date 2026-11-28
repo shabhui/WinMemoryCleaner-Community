@@ -164,7 +164,7 @@
         <Setter Property="CornerRadius" Value="10"/>
     </Style>
     <Style x:Key="MonitorMetricPanel" TargetType="Border" BasedOn="{StaticResource MonitorPanel}">
-        <Setter Property="Padding" Value="16"/>
+        <Setter Property="Padding" Value="15"/>
     </Style>
     <Style x:Key="MonitorLabel" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
@@ -173,7 +173,7 @@
         <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
     <Style x:Key="MonitorReading" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontSize" Value="26"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Margin" Value="0,0,0,8"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -207,7 +207,75 @@
         <Setter Property="MaxHeight" Value="44"/>
         <Setter Property="Margin" Value="0,8,0,0"/>
     </Style>
+    <!-- Expander (Replaces legacy Aero glass circle button) -->
+    <Style TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton x:Name="HeaderSite" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}" Cursor="Hand" FocusVisualStyle="{x:Null}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="ExpanderHeaderBorder" Background="Transparent" CornerRadius="6" Padding="4,5" SnapsToDevicePixels="True">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path x:Name="Chevron" Data="M 0,0 L 4,4 L 0,8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                                            <ContentPresenter Content="{Binding Header, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" ContentTemplate="{Binding HeaderTemplate, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Chevron" Property="Data" Value="M 0,2 L 4,6 L 8,2"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- ResizeGrip -->
+    <Style TargetType="ResizeGrip">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="SizeNWSE"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ResizeGrip">
+                    <Grid Background="Transparent" Width="14" Height="14" SnapsToDevicePixels="True">
+                        <Path Data="M 10,4 L 4,10 M 11,7 L 7,11" Stroke="{DynamicResource SecondaryDisabled}" StrokeThickness="1.2" Opacity="0.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <!-- DataGrid -->
+    <Style x:Key="ColumnHeaderGripperStyle" TargetType="Thumb">
+        <Setter Property="Width" Value="6"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="SizeWE"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="ProcessCell" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Padding" Value="10,0"/>
@@ -223,9 +291,54 @@
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="10,9"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="HeaderBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Path x:Name="SortArrow" Grid.Column="1" Data="M 0,4 L 3.5,0 L 7,4" Stroke="{DynamicResource Accent}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="6,0,0,0" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource ColumnHeaderGripperStyle}"/>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderGripperStyle}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource OverlayHoverTint}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="SortArrow" Property="Data" Value="M 0,4 L 3.5,0 L 7,4"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="SortArrow" Property="Data" Value="M 0,0 L 3.5,4 L 7,0"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="NumericColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
         <Setter Property="HorizontalContentAlignment" Value="Right"/>
@@ -263,7 +376,7 @@
     <!-- ProgressBar -->
     <Style x:Key="MonitorProgress" TargetType="ProgressBar">
         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="Background" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryBorder}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -280,7 +393,7 @@
     <Style x:Key="MonitorSearchBox" TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
         <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CaretBrush" Value="{DynamicResource SecondaryForeground}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>

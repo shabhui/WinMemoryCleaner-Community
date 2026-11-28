@@ -24,6 +24,8 @@ namespace WinMemoryCleaner
         private volatile bool _disposed;
         private readonly Icon _imageIcon;
         private readonly NotifyIcon _notifyIcon;
+        private readonly Font _badgeFont = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private readonly StringFormat _badgeFormat = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap };
         private readonly object _disposeLock = new object();
 
         /// <summary>
@@ -100,25 +102,32 @@ namespace WinMemoryCleaner
                 return;
 
             // Notification Areas (Menu)
-            _notifyIcon.ContextMenuStrip = new TrayIconContextMenuControl();
+            var previousMenu = _notifyIcon.ContextMenuStrip;
+            var menu = new TrayIconContextMenuControl();
 
             // Optimize
-            _notifyIcon.ContextMenuStrip.Items.Add(Localizer.String.Optimize, null, (sender, args) =>
+            var optimizeItem = menu.Items.Add(Localizer.String.Optimize, null, (sender, args) =>
             {
                 var mainViewModel = DependencyInjection.Container.Resolve<MainViewModel>();
 
                 if (mainViewModel.OptimizeCommand.CanExecute(null))
                     mainViewModel.OptimizeCommand.Execute(null);
             });
+            optimizeItem.Padding = new Padding(8, 4, 8, 4);
 
-            _notifyIcon.ContextMenuStrip.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripSeparator { Margin = new Padding(0, 2, 0, 2) });
 
             // Exit
-            _notifyIcon.ContextMenuStrip.Items.Add(Localizer.String.Exit, null, (sender, args) =>
+            var exitItem = menu.Items.Add(Localizer.String.Exit, null, (sender, args) =>
             {
                 App.Shutdown();
             });
+            exitItem.Padding = new Padding(8, 4, 8, 4);
 
+            _notifyIcon.ContextMenuStrip = menu;
+
+            if (previousMenu != null)
+                previousMenu.Dispose();
             Update(new Memory());
 
             _notifyIcon.Visible = true;
@@ -183,6 +192,8 @@ namespace WinMemoryCleaner
                         }
                         if (_imageIcon != null)
                             _imageIcon.Dispose();
+                        _badgeFormat.Dispose();
+                        _badgeFont.Dispose();
                     }
                 }
                 catch (Exception ex)
@@ -193,7 +204,13 @@ namespace WinMemoryCleaner
                 try
                 {
                     if (_notifyIcon != null)
+                    {
+                        var menu = _notifyIcon.ContextMenuStrip;
+                        _notifyIcon.ContextMenuStrip = null;
+                        if (menu != null)
+                            menu.Dispose();
                         _notifyIcon.Dispose();
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -337,40 +354,37 @@ namespace WinMemoryCleaner
             {
                 lock (_iconRenderLock)
                 {
+                    if (_disposed)
+                        return _imageIcon;
+
                     using (var image = new Bitmap(16, 16))
                     using (var graphics = Graphics.FromImage(image))
-                    using (var font = new Font("Consolas", 14F, FontStyle.Regular, GraphicsUnit.Pixel))
-                    using (var format = new StringFormat())
                     using (var backgroundBrush = new SolidBrush(Color.FromArgb(state.BackgroundArgb)))
                     using (var textBrush = new SolidBrush(Color.FromArgb(state.TextArgb)))
                     {
-                        // Configure format
-                        format.Alignment = StringAlignment.Center;
-                        format.LineAlignment = StringAlignment.Center;
-
                         // Configure graphics quality
                         graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
                         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                        graphics.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
+                        graphics.TextRenderingHint = state.Transparent ? TextRenderingHint.AntiAliasGridFit : TextRenderingHint.ClearTypeGridFit;
 
-                        // Draw background
+                        // Draw symmetric 16x16 rounded badge
                         if (!state.Transparent)
                         {
                             using (var path = new GraphicsPath())
                             {
-                                path.AddArc(0, 0, 10, 10, 180, 90);
-                                path.AddArc(5, 0, 10, 10, 270, 90);
-                                path.AddArc(5, 5, 10, 10, 0, 90);
-                                path.AddArc(0, 5, 10, 10, 90, 90);
+                                path.AddArc(0, 0, 6, 6, 180, 90);
+                                path.AddArc(9, 0, 6, 6, 270, 90);
+                                path.AddArc(9, 9, 6, 6, 0, 90);
+                                path.AddArc(0, 9, 6, 6, 90, 90);
                                 path.CloseFigure();
 
                                 graphics.FillPath(backgroundBrush, path);
                             }
                         }
 
-                        // Draw text
-                        graphics.DrawString(state.Percentage.ToString("00", CultureInfo.InvariantCulture), font, textBrush, 8F, 9F, format);
+                        // Draw centered percentage text using cached font and format
+                        graphics.DrawString(state.Percentage.ToString("00", CultureInfo.InvariantCulture), _badgeFont, textBrush, new RectangleF(-1F, 0F, 18F, 16F), _badgeFormat);
 
                         var handle = image.GetHicon();
 

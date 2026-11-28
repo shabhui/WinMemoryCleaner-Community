@@ -11,6 +11,9 @@ namespace WinMemoryCleaner
     /// <seealso cref="IValueConverter" />
     public class NullToVisibilityConverter : IValueConverter
     {
+        private static readonly object VisibleBox = Visibility.Visible;
+        private static readonly object CollapsedBox = Visibility.Collapsed;
+
         /// <summary>
         /// Converts a value.
         /// </summary>
@@ -23,7 +26,7 @@ namespace WinMemoryCleaner
         /// </returns>
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value == null ? Visibility.Collapsed : Visibility.Visible;
+            return value == null ? CollapsedBox : VisibleBox;
         }
 
         /// <summary>

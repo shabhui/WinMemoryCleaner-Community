@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -38,6 +37,9 @@ namespace WinMemoryCleaner
         private ObservableCollection<string> _processes = new ObservableCollection<string>();
         private volatile int _memoryRefreshSeconds = 5;
         private ObservableCollection<ObservableItem<bool>> _trayIconItems;
+        private ObservableCollection<ObservableItem<bool>> _memoryAreaItems;
+        private ObservableCollection<ObservableItem<bool>> _settingItems;
+        private ObservableCollection<SolidColorBrush> _brushes;
 
         #endregion
 
@@ -254,7 +256,7 @@ namespace WinMemoryCleaner
         {
             get
             {
-                return new ObservableCollection<SolidColorBrush>(App.IsInDesignMode ? new List<SolidColorBrush> { System.Windows.Media.Brushes.White } : ThemeManager.Brushes);
+                return _brushes ?? (_brushes = new ObservableCollection<SolidColorBrush>(App.IsInDesignMode ? new List<SolidColorBrush> { System.Windows.Media.Brushes.White } : ThemeManager.Brushes));
             }
         }
 
@@ -554,6 +556,8 @@ namespace WinMemoryCleaner
                     {
                         Computer.Memory = _computerService.Memory;
 
+                        _memoryAreaItems = null;
+                        _settingItems = null;
                         _trayIconItems = null;
 
                         NotificationService.Initialize();
@@ -592,30 +596,34 @@ namespace WinMemoryCleaner
         {
             get
             {
-                var items = new List<ObservableItem<bool>>();
-
-                Action<string, Enums.Memory.Areas, bool> add = (name, area, isEnabled) =>
+                if (_memoryAreaItems == null)
                 {
+                    var items = new List<ObservableItem<bool>>(8);
 
-                    items.Add(new ObservableItem<bool>
-                    (
-                        name,
-                        () => (MemoryAreas & area) == area,
-                        (value) => { MemoryAreas = area; },
-                        isEnabled
-                    ));
-                };
+                    Action<string, Enums.Memory.Areas, bool> add = (name, area, isEnabled) =>
+                    {
+                        items.Add(new ObservableItem<bool>
+                        (
+                            name,
+                            () => (MemoryAreas & area) == area,
+                            (value) => { MemoryAreas = area; },
+                            isEnabled
+                        ));
+                    };
 
-                add(Localizer.String.CombinedPageList, Enums.Memory.Areas.CombinedPageList, Computer.OperatingSystem.HasCombinedPageList);
-                add(Localizer.String.ModifiedFileCache, Enums.Memory.Areas.ModifiedFileCache, Computer.OperatingSystem.HasModifiedFileCache);
-                add(Localizer.String.ModifiedPageList, Enums.Memory.Areas.ModifiedPageList, Computer.OperatingSystem.HasModifiedPageList);
-                add(Localizer.String.RegistryCache, Enums.Memory.Areas.RegistryCache, Computer.OperatingSystem.HasRegistryHive);
-                add(Localizer.String.StandbyList, Enums.Memory.Areas.StandbyList, Computer.OperatingSystem.HasStandbyList);
-                add(Localizer.String.StandbyListLowPriority, Enums.Memory.Areas.StandbyListLowPriority, Computer.OperatingSystem.HasStandbyList);
-                add(Localizer.String.SystemFileCache, Enums.Memory.Areas.SystemFileCache, Computer.OperatingSystem.HasSystemFileCache);
-                add(Localizer.String.WorkingSet, Enums.Memory.Areas.WorkingSet, Computer.OperatingSystem.HasWorkingSet);
+                    add(Localizer.String.CombinedPageList, Enums.Memory.Areas.CombinedPageList, Computer.OperatingSystem.HasCombinedPageList);
+                    add(Localizer.String.ModifiedFileCache, Enums.Memory.Areas.ModifiedFileCache, Computer.OperatingSystem.HasModifiedFileCache);
+                    add(Localizer.String.ModifiedPageList, Enums.Memory.Areas.ModifiedPageList, Computer.OperatingSystem.HasModifiedPageList);
+                    add(Localizer.String.RegistryCache, Enums.Memory.Areas.RegistryCache, Computer.OperatingSystem.HasRegistryHive);
+                    add(Localizer.String.StandbyList, Enums.Memory.Areas.StandbyList, Computer.OperatingSystem.HasStandbyList);
+                    add(Localizer.String.StandbyListLowPriority, Enums.Memory.Areas.StandbyListLowPriority, Computer.OperatingSystem.HasStandbyList);
+                    add(Localizer.String.SystemFileCache, Enums.Memory.Areas.SystemFileCache, Computer.OperatingSystem.HasSystemFileCache);
+                    add(Localizer.String.WorkingSet, Enums.Memory.Areas.WorkingSet, Computer.OperatingSystem.HasWorkingSet);
 
-                return new ObservableCollection<ObservableItem<bool>>(items.OrderBy(item => item.Name));
+                    _memoryAreaItems = new ObservableCollection<ObservableItem<bool>>(items.OrderBy(item => item.Name));
+                }
+
+                return _memoryAreaItems;
             }
         }
 
@@ -681,7 +689,11 @@ namespace WinMemoryCleaner
                     RaisePropertyChanged();
                     RaisePropertyChanged("CanOptimize");
                     InvalidateOptimizationCommand();
-                    RaisePropertyChanged(() => MemoryAreaItems);
+                    if (_memoryAreaItems != null)
+                    {
+                        foreach (var item in _memoryAreaItems)
+                            item.RaisePropertyChanged("Value");
+                    }
                 }
                 finally
                 {
@@ -1019,23 +1031,28 @@ namespace WinMemoryCleaner
         {
             get
             {
-                return new ObservableCollection<ObservableItem<bool>>
-                (
-                    new List<ObservableItem<bool>>
-                    {
-                       new ObservableItem<bool>(Localizer.String.AlwaysOnTop, () => AlwaysOnTop, value => AlwaysOnTop = value),
-                       new ObservableItem<bool>(Localizer.String.AutoUpdate, () => AutoUpdate, value => AutoUpdate = value, Helper.IsAutoUpdateSupported),
-                       new ObservableItem<bool>(Localizer.String.CloseAfterOptimization, () => CloseAfterOptimization, value => CloseAfterOptimization = value),
-                       new ObservableItem<bool>(Localizer.String.CloseToTheNotificationArea, () => CloseToTheNotificationArea, value => CloseToTheNotificationArea = value),
-                       new ObservableItem<bool>(Localizer.String.CreateStartMenuShortcut, () => CreateStartMenuShortcut, value => CreateStartMenuShortcut = value),
-                       new ObservableItem<bool>(Localizer.String.RunOnLowPriority, () => RunOnLowPriority, value => RunOnLowPriority = value),
-                       new ObservableItem<bool>(Localizer.String.RunOnStartup, () => RunOnStartup, value => RunOnStartup = value),
-                       new ObservableItem<bool>(Localizer.String.ShowOptimizationNotifications, () => ShowOptimizationNotifications, value => ShowOptimizationNotifications = value),
-                       new ObservableItem<bool>(Localizer.String.ShowVirtualMemory, () => ShowVirtualMemory, value => ShowVirtualMemory = value),
-                       new ObservableItem<bool>(Localizer.String.StartMinimized, () => StartMinimized, value => StartMinimized = value)
-                    }
-                    .OrderBy(item => item.Name)
-                );
+                if (_settingItems == null)
+                {
+                    _settingItems = new ObservableCollection<ObservableItem<bool>>
+                    (
+                        new List<ObservableItem<bool>>
+                        {
+                           new ObservableItem<bool>(Localizer.String.AlwaysOnTop, () => AlwaysOnTop, value => AlwaysOnTop = value),
+                           new ObservableItem<bool>(Localizer.String.AutoUpdate, () => AutoUpdate, value => AutoUpdate = value, Helper.IsAutoUpdateSupported),
+                           new ObservableItem<bool>(Localizer.String.CloseAfterOptimization, () => CloseAfterOptimization, value => CloseAfterOptimization = value),
+                           new ObservableItem<bool>(Localizer.String.CloseToTheNotificationArea, () => CloseToTheNotificationArea, value => CloseToTheNotificationArea = value),
+                           new ObservableItem<bool>(Localizer.String.CreateStartMenuShortcut, () => CreateStartMenuShortcut, value => CreateStartMenuShortcut = value),
+                           new ObservableItem<bool>(Localizer.String.RunOnLowPriority, () => RunOnLowPriority, value => RunOnLowPriority = value),
+                           new ObservableItem<bool>(Localizer.String.RunOnStartup, () => RunOnStartup, value => RunOnStartup = value),
+                           new ObservableItem<bool>(Localizer.String.ShowOptimizationNotifications, () => ShowOptimizationNotifications, value => ShowOptimizationNotifications = value),
+                           new ObservableItem<bool>(Localizer.String.ShowVirtualMemory, () => ShowVirtualMemory, value => ShowVirtualMemory = value),
+                           new ObservableItem<bool>(Localizer.String.StartMinimized, () => StartMinimized, value => StartMinimized = value)
+                        }
+                        .OrderBy(item => item.Name)
+                    );
+                }
+
+                return _settingItems;
             }
         }
 
@@ -1925,7 +1942,7 @@ namespace WinMemoryCleaner
             {
                 OptimizationProgressStep = Localizer.String.Optimize;
                 OptimizationProgressValue = 0;
-                OptimizationProgressTotal = (byte)(new BitArray(new[] { (int)Settings.MemoryAreas }).OfType<bool>().Count(x => x) + 1);
+                OptimizationProgressTotal = (byte)(CountSetBits((int)Settings.MemoryAreas) + 1);
                 IsOptimizationRunning = true;
                 queued = ThreadPool.QueueUserWorkItem(delegate
                 {
@@ -2052,6 +2069,8 @@ namespace WinMemoryCleaner
                 OptimizationKey = Settings.OptimizationKey;
                 OptimizationModifiers = Settings.OptimizationModifiers;
 
+                _memoryAreaItems = null;
+                _settingItems = null;
                 _trayIconItems = null;
 
                 NotificationService.Initialize();
@@ -2064,6 +2083,18 @@ namespace WinMemoryCleaner
                 IsBusy = false;
             }
         }
+        private static int CountSetBits(int value)
+        {
+            uint v = (uint)value;
+            int count = 0;
+            while (v != 0)
+            {
+                v &= v - 1;
+                count++;
+            }
+            return count;
+        }
+
 
         /// <summary>
         /// Unregisters the optimization hotkey.

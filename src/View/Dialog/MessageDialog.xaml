@@ -12,6 +12,7 @@
             FocusManager.FocusedElement="{Binding ElementName=RightButton}"
             Foreground="{DynamicResource SecondaryForeground}"
             Icon="/WinMemoryCleaner.Community;component/Resources/Images/win-memory-cleaner.ico"
+            MouseDown="OnDialogMouseDown"
             ResizeMode="NoResize"
             SizeToContent="WidthAndHeight"
             SnapsToDevicePixels="True"
@@ -23,32 +24,43 @@
             BorderBrush="{DynamicResource PrimaryBorder}"
             BorderThickness="1"
             CornerRadius="10"
-            Padding="22">
+            MinWidth="320"
+            Padding="22,18,22,20">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock FontWeight="Normal"
+            <TextBlock FontSize="15"
+                       FontWeight="SemiBold"
                        Grid.Row="0"
-                       MaxWidth="420"
+                       Margin="0,0,0,12"
+                       Text="{Binding Title, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock FontWeight="Normal"
+                       Grid.Row="1"
+                       MaxWidth="440"
                        Text="{Binding Message}"
                        TextWrapping="Wrap" />
-            <StackPanel Grid.Row="1"
+            <StackPanel Grid.Row="2"
                         HorizontalAlignment="Right"
                         Margin="0,20,0,0"
                         Orientation="Horizontal">
                 <Button Click="OnLeftButtonClick"
                         Content="{Binding LeftButton.Key}"
-                        Margin="0,0,12,0"
+                        Margin="0,0,10,0"
+                        MinWidth="76"
                         Padding="16,7"
+                        Style="{StaticResource MonitorButton}"
                         Visibility="{Binding LeftButton.Key, Converter={StaticResource NullToVisibilityConverter}}" />
                 <Button Click="OnRightButtonClick"
                         Content="{Binding RightButton.Key}"
-                        Style="{StaticResource PrimaryAccentButton}"
                         MinHeight="34"
+                        MinWidth="76"
+                        Name="RightButton"
                         Padding="18,7"
-                        Name="RightButton" />
+                        Style="{StaticResource PrimaryAccentButton}" />
             </StackPanel>
         </Grid>
     </Border>

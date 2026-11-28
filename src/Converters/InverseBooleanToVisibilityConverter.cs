@@ -1,22 +1,24 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Data;
 
 namespace WinMemoryCleaner
 {
     /// <summary>
-    /// Represents the converter that converts Boolean values to and from &lt;see cref="T:System.Windows.Visibility" /&gt; enumeration values.
+    /// Represents the converter that converts Boolean values to and from <see cref="T:System.Windows.Visibility" /> enumeration values.
     /// </summary>
     /// <seealso cref="IValueConverter" />
     [ValueConversion(typeof(bool), typeof(Visibility))]
     public sealed class InverseBooleanToVisibilityConverter : IValueConverter
     {
-        private readonly BooleanToVisibilityConverter _converter = new BooleanToVisibilityConverter();
+        private static readonly object VisibleBox = Visibility.Visible;
+        private static readonly object CollapsedBox = Visibility.Collapsed;
+        private static readonly object TrueBox = true;
+        private static readonly object FalseBox = false;
 
         /// <summary>
-        /// Converts a negation Boolean value to a <see cref="T:System.Windows.Visibility" /> enumeration value 
+        /// Converts a negation Boolean value to a <see cref="T:System.Windows.Visibility" /> enumeration value
         /// </summary>
         /// <param name="value">The value produced by the binding source.</param>
         /// <param name="targetType">The type of the binding target property.</param>
@@ -27,7 +29,8 @@ namespace WinMemoryCleaner
         /// </returns>
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return _converter.Convert(value, targetType, parameter, culture) as Visibility? == Visibility.Collapsed ? Visibility.Visible : Visibility.Collapsed;
+            var flag = value is bool && (bool)value;
+            return flag ? CollapsedBox : VisibleBox;
         }
 
         /// <summary>
@@ -42,7 +45,7 @@ namespace WinMemoryCleaner
         /// </returns>
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return _converter.ConvertBack(value, targetType, parameter, culture) as bool? != true;
+            return (value is Visibility && (Visibility)value == Visibility.Visible) ? FalseBox : TrueBox;
         }
     }
 }

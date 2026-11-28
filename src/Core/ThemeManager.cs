@@ -213,7 +213,7 @@ namespace WinMemoryCleaner
                             continue;
                         }
 
-                        app.Resources[kvp.Key] = new WpfBrush(kvp.Value);
+                        app.Resources[kvp.Key] = CreateFrozenBrush(kvp.Value);
                     }
                     catch (Exception e)
                     {
@@ -299,7 +299,7 @@ namespace WinMemoryCleaner
                         if (color.A == 255)
                         {
                             var wpfColor = WpfColor.FromArgb(color.A, color.R, color.G, color.B);
-                            _brushes.Add(new WpfBrush(wpfColor));
+                            _brushes.Add(CreateFrozenBrush(wpfColor));
                             processedCount++;
                         }
                     }
@@ -401,7 +401,7 @@ namespace WinMemoryCleaner
         /// </summary>
         public static WinFormsColor AccentColor
         {
-            get { return GetColorSafe(Helper.NameOf(() => AccentColor).Replace("Color", string.Empty), WinFormsColor.DeepSkyBlue); }
+            get { return GetColorSafe("Accent", WinFormsColor.DeepSkyBlue); }
         }
 
         /// <summary>
@@ -409,7 +409,15 @@ namespace WinMemoryCleaner
         /// </summary>
         public static WinFormsColor PrimaryBackgroundColor
         {
-            get { return GetColorSafe(Helper.NameOf(() => PrimaryBackgroundColor).Replace("Color", string.Empty), WinFormsColor.FromArgb(32, 32, 32)); }
+            get { return GetColorSafe("PrimaryBackground", WinFormsColor.FromArgb(32, 32, 32)); }
+        }
+
+        /// <summary>
+        /// Gets the primary border color for Windows Forms controls.
+        /// </summary>
+        public static WinFormsColor PrimaryBorderColor
+        {
+            get { return GetColorSafe("PrimaryBorder", WinFormsColor.FromArgb(48, 48, 48)); }
         }
 
         /// <summary>
@@ -417,15 +425,15 @@ namespace WinMemoryCleaner
         /// </summary>
         public static WinFormsColor SecondaryBackgroundColor
         {
-            get { return GetColorSafe(Helper.NameOf(() => SecondaryBackgroundColor).Replace("Color", string.Empty), WinFormsColor.DarkSlateGray); }
+            get { return GetColorSafe("SecondaryBackground", WinFormsColor.FromArgb(44, 44, 44)); }
         }
-        
+
         /// <summary>
         /// Gets the secondary border color for Windows Forms controls.
         /// </summary>
         public static WinFormsColor SecondaryBorderColor
         {
-            get { return GetColorSafe(Helper.NameOf(() => SecondaryBorderColor).Replace("Color", string.Empty), WinFormsColor.DimGray); }
+            get { return GetColorSafe("SecondaryBorder", WinFormsColor.DimGray); }
         }
 
         /// <summary>
@@ -433,7 +441,7 @@ namespace WinMemoryCleaner
         /// </summary>
         public static WinFormsColor SecondaryForegroundColor
         {
-            get { return GetColorSafe(Helper.NameOf(() => SecondaryForegroundColor).Replace("Color", string.Empty), WinFormsColor.White); }
+            get { return GetColorSafe("SecondaryForeground", WinFormsColor.White); }
         }
 
         private static WinFormsColor GetColorSafe(string resourceKey, WinFormsColor fallback)
@@ -699,7 +707,7 @@ namespace WinMemoryCleaner
                     try
                     {
                         var color = ParseHexColor(hex);
-                        app.Resources[property.Name] = new WpfBrush(color);
+                        app.Resources[property.Name] = CreateFrozenBrush(color);
                     }
                     catch (Exception e)
                     {
@@ -711,6 +719,13 @@ namespace WinMemoryCleaner
             {
                 Logger.Error("Failed to apply theme " + theme + ": " + e.Message);
             }
+        }
+
+        private static WpfBrush CreateFrozenBrush(WpfColor color)
+        {
+            var brush = new WpfBrush(color);
+            if (brush.CanFreeze) brush.Freeze();
+            return brush;
         }
 
         private static WpfColor ParseHexColor(string hexColor)

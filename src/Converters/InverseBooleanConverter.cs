@@ -11,6 +11,9 @@ namespace WinMemoryCleaner
     [ValueConversion(typeof(bool), typeof(bool))]
     public sealed class InverseBooleanConverter : IValueConverter
     {
+        private static readonly object TrueBox = true;
+        private static readonly object FalseBox = false;
+
         /// <summary>
         /// Convert a boolean value to its negation.
         /// </summary>
@@ -21,7 +24,7 @@ namespace WinMemoryCleaner
         /// <returns>The value to be passed to the target dependency property.</returns>
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return !(value is bool && (bool)value);
+            return (value is bool && (bool)value) ? FalseBox : TrueBox;
         }
 
         /// <summary>
@@ -34,7 +37,7 @@ namespace WinMemoryCleaner
         /// <returns>The value to be passed to the target dependency property.</returns>
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return !(value is bool && (bool)value);
+            return (value is bool && (bool)value) ? FalseBox : TrueBox;
         }
     }
 }

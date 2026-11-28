@@ -1,7 +1,10 @@
 <UserControl x:Class="WinMemoryCleaner.SettingsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:WinMemoryCleaner">
     <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="TwoColumnSettingsPanel">
+            <UniformGrid Columns="2"/>
+        </ItemsPanelTemplate>
         <DataTemplate x:Key="SettingCheck">
-            <CheckBox Content="{Binding Name}" IsChecked="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}" Margin="0,0,0,10"/>
+            <CheckBox Content="{Binding Name}" IsChecked="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}" Margin="0,0,12,10"/>
         </DataTemplate>
         <DataTemplate x:Key="ColorChoice">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -12,21 +15,20 @@
         <Style x:Key="SettingsGroup" TargetType="GroupBox">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
             <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="18"/>
             <Setter Property="Margin" Value="0,0,0,14"/>
             <Setter Property="HeaderTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding}" Foreground="{DynamicResource SecondaryForeground}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                        <TextBlock Text="{Binding}" Foreground="{DynamicResource SecondaryForeground}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,14"/>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="GroupBox">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                             <StackPanel>
                                 <ContentPresenter ContentSource="Header"/>
                                 <ContentPresenter/>
@@ -41,26 +43,27 @@
         <GroupBox Header="{Binding Monitoring.Labels[Appearance], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Style="{StaticResource SettingsGroup}">
             <StackPanel>
                 <WrapPanel Margin="0,0,0,12">
-                    <ComboBox x:Name="LanguagePicker" ItemsSource="{x:Static local:Localizer.Languages}" SelectedValue="{Binding Language}" MinWidth="175" Margin="0,0,20,8"/>
+                    <ComboBox x:Name="LanguagePicker" ItemsSource="{x:Static local:Localizer.Languages}" SelectedValue="{Binding Language}" MinWidth="175" Margin="0,0,20,8" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,20,8" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Monitoring.Labels[FontSize], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Foreground="{DynamicResource SecondaryDisabled}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <Slider x:Name="FontSizeSlider" Minimum="12" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Value="{Binding FontSize}" Width="110" VerticalAlignment="Center"/>
+                        <Slider x:Name="FontSizeSlider" Minimum="12" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Value="{Binding FontSize}" Width="108" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding FontSize, StringFormat={}{0:0}}" FontSize="12" FontWeight="SemiBold" MinWidth="20" Margin="8,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
                     <RadioButton x:Name="DarkTheme" GroupName="Theme" Content="{Binding Monitoring.Labels[Dark], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Tag="Dark" Click="OnThemeClick" Margin="0,0,16,8" VerticalAlignment="Center"/>
                     <RadioButton x:Name="LightTheme" GroupName="Theme" Content="{Binding Monitoring.Labels[Light], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Tag="Light" Click="OnThemeClick" Margin="0,0,0,8" VerticalAlignment="Center"/>
                 </WrapPanel>
-                <ItemsControl x:Name="SettingItemsControl" ItemsSource="{Binding SettingItems}" ItemTemplate="{StaticResource SettingCheck}"/>
+                <ItemsControl x:Name="SettingItemsControl" ItemsSource="{Binding SettingItems}" ItemsPanel="{StaticResource TwoColumnSettingsPanel}" ItemTemplate="{StaticResource SettingCheck}"/>
             </StackPanel>
         </GroupBox>
         <GroupBox Header="{Binding Path=(local:Localizer.String).MemoryAreas}" Style="{StaticResource SettingsGroup}">
-            <ItemsControl x:Name="MemoryAreaItemsControl" ItemsSource="{Binding MemoryAreaItems}" ItemTemplate="{StaticResource SettingCheck}"/>
+            <ItemsControl x:Name="MemoryAreaItemsControl" ItemsSource="{Binding MemoryAreaItems}" ItemsPanel="{StaticResource TwoColumnSettingsPanel}" ItemTemplate="{StaticResource SettingCheck}"/>
         </GroupBox>
         <GroupBox Header="{Binding Path=(local:Localizer.String).OptimizationHotkey}" Style="{StaticResource SettingsGroup}" Visibility="{Binding Computer.OperatingSystem.HasHotkeyManager, Converter={StaticResource BooleanToVisibilityConverter}}">
             <WrapPanel VerticalAlignment="Center">
                 <CheckBox IsChecked="{Binding UseHotkey}" Margin="0,0,14,0" VerticalAlignment="Center"/>
                 <ComboBox x:Name="OptimizationModifiers" ItemsSource="{Binding KeyboardModifiers}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding OptimizationModifiers}" IsEnabled="{Binding UseHotkey}" MinWidth="115"/>
                 <TextBlock Text="+" Foreground="{DynamicResource SecondaryDisabled}" Margin="10,0" VerticalAlignment="Center"/>
-                <ComboBox x:Name="OptimizationKey" ItemsSource="{Binding KeyboardKeys}" SelectedValue="{Binding OptimizationKey}" IsEnabled="{Binding UseHotkey}" MinWidth="85"/>
+                <ComboBox x:Name="OptimizationKey" ItemsSource="{Binding KeyboardKeys}" SelectedValue="{Binding OptimizationKey}" IsEnabled="{Binding UseHotkey}" MinWidth="85" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                 <TextBlock Text="{Binding Path=(local:Localizer.String).Invalid}" Foreground="{StaticResource DangerAccent}" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsOptimizationKeyValid, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
             </WrapPanel>
         </GroupBox>
@@ -94,7 +97,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <ComboBox x:Name="Processes" IsEditable="True" ItemsSource="{Binding Processes}" SelectedValue="{Binding SelectedProcess}" DropDownOpened="OnProcessesDropDownOpened"/>
+                    <ComboBox x:Name="Processes" IsEditable="True" ItemsSource="{Binding Processes}" SelectedValue="{Binding SelectedProcess}" DropDownOpened="OnProcessesDropDownOpened" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <Button x:Name="AddExclusion" Grid.Column="1" Content="+" Command="{Binding AddProcessToExclusionListCommand}" CommandParameter="{Binding Text, ElementName=Processes}" ToolTip="{Binding Path=(local:Localizer.String).Add}" Padding="16,4" MinHeight="32" Margin="10,0,0,0"/>
                 </Grid>
             </StackPanel>
@@ -116,17 +119,17 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="{Binding Path=(local:Localizer.String).Background}" VerticalAlignment="Center" Margin="0,0,8,10"/>
-                    <ComboBox x:Name="TrayIconBackgroundColor" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconBackgroundColor}" IsEnabled="{Binding TrayIconUseTransparentBackground, Converter={StaticResource InverseBooleanConverter}}" MinWidth="148" Margin="0,0,0,10"/>
+                    <ComboBox x:Name="TrayIconBackgroundColor" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconBackgroundColor}" IsEnabled="{Binding TrayIconUseTransparentBackground, Converter={StaticResource InverseBooleanConverter}}" MinWidth="148" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <TextBlock Grid.Row="1" Text="{Binding Path=(local:Localizer.String).Text}" VerticalAlignment="Center" Margin="0,0,8,10"/>
-                    <ComboBox x:Name="TrayIconTextColor" Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconTextColor}" MinWidth="148" Margin="0,0,0,10"/>
+                    <ComboBox x:Name="TrayIconTextColor" Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconTextColor}" MinWidth="148" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <TextBlock Grid.Row="2" Text="{Binding Path=(local:Localizer.String).Optimizing}" VerticalAlignment="Center" Margin="0,0,8,10"/>
-                    <ComboBox x:Name="TrayIconOptimizingColor" Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconOptimizingColor}" MinWidth="148" Margin="0,0,0,10"/>
+                    <ComboBox x:Name="TrayIconOptimizingColor" Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconOptimizingColor}" MinWidth="148" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <TextBlock Grid.Row="3" Text="{Binding Path=(local:Localizer.String).WarningLevel}" VerticalAlignment="Center" Margin="0,0,8,10"/>
-                    <ComboBox x:Name="TrayIconWarningLevel" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding MemoryUsageThresholds}" SelectedItem="{Binding TrayIconWarningLevel}" MinWidth="66" Margin="0,0,10,10"/>
-                    <ComboBox x:Name="TrayIconWarningColor" Grid.Row="3" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconWarningColor}" MinWidth="148" Margin="0,0,0,10"/>
+                    <ComboBox x:Name="TrayIconWarningLevel" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding MemoryUsageThresholds}" SelectedItem="{Binding TrayIconWarningLevel}" MinWidth="66" Margin="0,0,10,10" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
+                    <ComboBox x:Name="TrayIconWarningColor" Grid.Row="3" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconWarningColor}" MinWidth="148" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                     <TextBlock Grid.Row="4" Text="{Binding Path=(local:Localizer.String).DangerLevel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="TrayIconDangerLevel" Grid.Row="4" Grid.Column="1" ItemsSource="{Binding MemoryUsageThresholds}" SelectedItem="{Binding TrayIconDangerLevel}" MinWidth="66" Margin="0,0,10,0"/>
-                    <ComboBox x:Name="TrayIconDangerColor" Grid.Row="4" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconDangerColor}" MinWidth="148"/>
+                    <ComboBox x:Name="TrayIconDangerLevel" Grid.Row="4" Grid.Column="1" ItemsSource="{Binding MemoryUsageThresholds}" SelectedItem="{Binding TrayIconDangerLevel}" MinWidth="66" Margin="0,0,10,0" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
+                    <ComboBox x:Name="TrayIconDangerColor" Grid.Row="4" Grid.Column="2" ItemsSource="{Binding Brushes}" ItemTemplate="{StaticResource ColorChoice}" SelectedItem="{Binding TrayIconDangerColor}" MinWidth="148" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"/>
                 </Grid>
             </StackPanel>
         </GroupBox>

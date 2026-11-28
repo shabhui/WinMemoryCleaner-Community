@@ -145,7 +145,9 @@
                 <Border x:Name="PART_ContentHost" Background="{TemplateBinding Background}" Focusable="False" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
             </ControlTemplate>
             <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource ControlBase}">
-                <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+                <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+                <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True" />
+                <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling" />
                 <Setter Property="MinHeight" Value="32" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="Template">
@@ -159,7 +161,7 @@
                                     <Grid MaxHeight="{TemplateBinding MaxDropDownHeight}" MinWidth="{TemplateBinding ActualWidth}" Name="DropDown" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
                                         <Border x:Name="DropDownBorder" Background="{DynamicResource SecondaryBackground}" BorderThickness="1" BorderBrush="{DynamicResource PrimaryBorder}" CornerRadius="6" Margin="0,4,0,0" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                                         <ScrollViewer Margin="4,8,4,4" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
-                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                            <VirtualizingStackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                                         </ScrollViewer>
                                     </Grid>
                                 </Popup>

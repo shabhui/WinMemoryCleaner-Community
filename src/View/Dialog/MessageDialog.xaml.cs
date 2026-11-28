@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Input;
 
 namespace WinMemoryCleaner
 {
@@ -40,10 +41,13 @@ namespace WinMemoryCleaner
             
             ShowInTaskbar = showInTaskbar;
             WindowStartupLocation = windowStartupLocation;
-
-            InitializeComponent();
         }
 
+        private void OnDialogMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left && e.LeftButton == MouseButtonState.Pressed)
+                DragMove();
+        }
         private void OnLeftButtonClick(object sender, RoutedEventArgs e)
         {
             DialogResult = _viewModel.LeftButton.Value;

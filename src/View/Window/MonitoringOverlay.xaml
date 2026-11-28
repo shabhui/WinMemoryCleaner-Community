@@ -1,41 +1,63 @@
-<Window x:Class="WinMemoryCleaner.MonitoringOverlay" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowActivated="False" ShowInTaskbar="False" Focusable="False" WindowStartupLocation="Manual" UseLayoutRounding="True" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12" Foreground="{DynamicResource SecondaryForeground}" Title="WinMemoryCleaner monitoring">
+<Window x:Class="WinMemoryCleaner.MonitoringOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+        SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowActivated="False" ShowInTaskbar="False" Focusable="False" WindowStartupLocation="Manual" UseLayoutRounding="True" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12" Foreground="#FFF4F8FC" Title="WinMemoryCleaner monitoring">
     <Window.Resources>
+        <SolidColorBrush x:Key="OverlayPillBackground" Color="#800D1724" po:Freeze="True"/>
+        <SolidColorBrush x:Key="OverlayPillBorder" Color="#8800AEF7" po:Freeze="True"/>
+        <SolidColorBrush x:Key="OverlayLabelBrush" Color="#FF62D5F4" po:Freeze="True"/>
+        <SolidColorBrush x:Key="OverlayValueBrush" Color="#FFF4F8FC" po:Freeze="True"/>
+        <SolidColorBrush x:Key="OverlayTempBrush" Color="#FFA8DCFA" po:Freeze="True"/>
+        <SolidColorBrush x:Key="OverlayFpsBrush" Color="#FF6EE7C8" po:Freeze="True"/>
         <Style x:Key="OverlayGroup" TargetType="Border">
-            <Setter Property="Background" Value="#800D1724"/><Setter Property="BorderBrush" Value="#8800AEF7"/><Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8,4"/><Setter Property="Margin" Value="2"/>
+            <Setter Property="Background" Value="{StaticResource OverlayPillBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource OverlayPillBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="2"/>
             <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
         </Style>
         <Style x:Key="OverlayLabel" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Width" Value="28"/>
-            <Setter Property="Margin" Value="0,0,4,0"/><Setter Property="Foreground" Value="#FF62D5F4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="MinWidth" Value="28"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource OverlayLabelBrush}"/>
         </Style>
         <Style x:Key="OverlayNumber" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="MinWidth" Value="34"/>
-            <Setter Property="TextAlignment" Value="Right"/><Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="MinWidth" Value="34"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource OverlayValueBrush}"/>
             <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         </Style>
+        <Style x:Key="OverlayTempNumber" TargetType="TextBlock" BasedOn="{StaticResource OverlayNumber}">
+            <Setter Property="Foreground" Value="{StaticResource OverlayTempBrush}"/>
+        </Style>
         <Style x:Key="OverlayFpsNumber" TargetType="TextBlock" BasedOn="{StaticResource OverlayNumber}">
-            <Setter Property="Foreground" Value="#FF6EE7C8"/>
+            <Setter Property="Foreground" Value="{StaticResource OverlayFpsBrush}"/>
         </Style>
     </Window.Resources>
     <StackPanel>
-        <Border x:Name="RepositionHint" Visibility="Collapsed" Style="{StaticResource OverlayGroup}">
-            <TextBlock Text="{Binding Labels[DragShort]}" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+        <Border x:Name="RepositionHint" Visibility="Collapsed" Style="{StaticResource OverlayGroup}" Cursor="SizeAll">
+            <TextBlock Text="{Binding Labels[DragShort]}" Foreground="{StaticResource OverlayLabelBrush}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
         </Border>
         <StackPanel x:Name="OverlayMetrics" Orientation="{Binding OverlayOrientation}">
             <Border Style="{StaticResource OverlayGroup}" Visibility="{Binding ShowCpuGroup, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="CPU" Style="{StaticResource OverlayLabel}"/>
                     <TextBlock x:Name="OverlayCpuValue" Text="{Binding OverlayCpuText}" Style="{StaticResource OverlayNumber}" Margin="0,0,4,0" ToolTip="{Binding CpuDetail}" Visibility="{Binding ShowCpu, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                    <TextBlock x:Name="OverlayCpuTemperatureValue" Text="{Binding OverlayCpuTemperatureText}" Style="{StaticResource OverlayNumber}" ToolTip="{Binding CpuTemperatureDetail}" Visibility="{Binding ShowCpuTemperature, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <TextBlock x:Name="OverlayCpuTemperatureValue" Text="{Binding OverlayCpuTemperatureText}" Style="{StaticResource OverlayTempNumber}" ToolTip="{Binding CpuTemperatureDetail}" Visibility="{Binding ShowCpuTemperature, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource OverlayGroup}" Visibility="{Binding ShowGpuGroup, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="GPU" Style="{StaticResource OverlayLabel}"/>
                     <TextBlock x:Name="OverlayGpuValue" Text="{Binding OverlayGpuText}" Style="{StaticResource OverlayNumber}" Margin="0,0,4,0" ToolTip="{Binding GpuDetail}" Visibility="{Binding ShowGpu, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                    <TextBlock x:Name="OverlayGpuTemperatureValue" Text="{Binding OverlayGpuTemperatureText}" Style="{StaticResource OverlayNumber}" ToolTip="{Binding GpuTemperatureDetail}" Visibility="{Binding ShowGpuTemperature, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <TextBlock x:Name="OverlayGpuTemperatureValue" Text="{Binding OverlayGpuTemperatureText}" Style="{StaticResource OverlayTempNumber}" ToolTip="{Binding GpuTemperatureDetail}" Visibility="{Binding ShowGpuTemperature, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource OverlayGroup}" Visibility="{Binding ShowMemory, Converter={StaticResource BooleanToVisibilityConverter}}">
