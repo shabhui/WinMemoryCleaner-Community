@@ -159,10 +159,16 @@
 ## 发布门禁及后续边界
 
 1. 正式有效 FPS 准确性、事件覆盖、丢帧/目标切换和 FPS-enabled 开销仍未验收。当前 smoke 与 FPS-off 结果不能替代；用户游戏不在授权范围。
-2. FPS-off 托盘内存、第三轮零行及有效 active CPU /进程 P95 门禁继续未通过或未关闭；S-1 /P2 仍未修复，历史 p2 主窗口失败仍有效。任何另行计划的源码修复、仪器增强或重测均须新授权及新证据，不替换本次零行轮次。
+2. FPS-off 托盘内存、第三轮零行及有效 active CPU /进程 P95 门禁仍未通过或未关闭；S-1 /P2 已在后续 HEAD `9eb1613` 修复并通过定向回归（见下文），不抵消这些性能门禁或历史 p2 主窗口失败。
 3. 对具体 `8f97b848…` 的 [Community release build](../.github/workflows/community-release.yml) 及实际资产准备已通过独立核验；不证明后续文档 SHA 经过 canonical 构建。本机仍缺少 canonical 脚本要求的官方 `vswhere` 注册清单，未安装工具链或绕过此门禁，本地 EXE/PDB 不作为正式资产。
 4. 非发布 CI 与运行包增量通过不等于 release-ready；`release_tag` 必须为空，不得公开 Release、强推或替换旧标签/资产，也不为本次文档更新再次调度已完成 CI。
 
 历史远端查询与提交/推送/调度前 guard 均保留。2026-11-14 的 post-CI 查询确认 `community` 为 `8f97b848…`，旧 `v3.0.8.4-community.4` 标签及现有 Release 的七项资产元数据未变，`v3.0.8.5-community.5` 标签不存在；这是该次查询时的状态，不预先保证后续远端状态，文档提交/推送前仍须重新检查。
 
 初始本地审计结束时 320 个保护文件及原 index 均未变；后续只更新本文、本地候选验证和 p2 历史报告续接说明，其余 **317 个保护文件保持原字节**。三文档更新有独立冻结前像与仅文档派生核验，不覆盖原始审查证据。原始 CSV、日志、XML、进程身份、机器信息和截图仅留私有证据，不进入公开文档或分发资产。完整历史条件见[Community.5 验证记录](release-community-5-validation.zh-CN.md)。
+
+## 当前 HEAD 后续状态
+
+- 当前 `community` HEAD `9eb16133ef3359610ae8027d6fa2d9345e5afadc` 已排除本程序自身 PID 作为手动 FPS 目标；选中自身会被拒绝，并保留原先有效目标。隔离构建当前源码后运行完整 `FpsViewModelTests`：**15/15 通过，0 failures、0 errors、0 not-run，1.784 秒**，包含自身目标拒绝与保留旧目标两项回归。此构建仅用于定向测试，不是 canonical release build。
+- 对应 [Community CI 43584426654](https://github.com/shabhui/WinMemoryCleaner-Community/actions/runs/43584426654) 与 [release artifact build 43586908531](https://github.com/shabhui/WinMemoryCleaner-Community/actions/runs/43586908531) 均为 success；标准安全套件排除 `Desktop` 类别，故自身目标测试以本地定向夹具单独验证。
+- GitHub 当前查询对 `v3.0.8.5-community.5` 返回 404：该版本尚未成为公开 Release。正式 FPS 准确性/事件覆盖/FPS-enabled 开销，以及 FPS-off 托盘内存、零进程行、active CPU 与进程 P95 门禁仍未关闭；不能据本次回归测试放行正式发布。

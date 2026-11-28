@@ -56,6 +56,7 @@ SHA-256 可检查下载完整性，**不是数字签名，也不能抵御发布�
 - **自动跟随前台**：只查询当前前台窗口所属进程，排除本工具，不为发现前台枚举全进程。也可选择**手动选择进程**：在进程页选中游戏并点“选为 FPS 目标”。只高亮行不会切目标；选择目标也不会自动开启 FPS。
 - 手动目标按 PID 和创建时刻校验，只在本次运行中保留。游戏退出、PID 被复用或身份无法验证时停止提供读数；游戏或工具重启后需要重新选择，不跨重启保存 PID。
 - 统计的是经验证格式的 **DirectX DXGI / D3D9 成功 Present 提交速率**，不是显示器 Hz、界面刷新率、上屏帧率或补帧结果。无有效事件、权限不足、接口不支持、事件丢失等均显示 `—` 和实际状态，不伪造 0/60 FPS。
+- **社区定制**：本社区版的 FPS 功能由维护者按自身使用需求加入，属于社区定制功能，默认关闭。
 - 采集使用自有、按目标进程及事件过滤的 Windows ETW 会话，不注入、不 hook 游戏、不安装组件或驱动。FPS 关闭或没有可见概览/监控条需求时不启动采集；进程页、设置页、紧凑模式及隐藏/最小化主窗口在没有 FPS 监控条需求时暂停，切目标立即作废旧读数。
 - **验证边界**：当前新增 FPS 的原生 ETW 边界与真实游戏尚未实测；不保证 OpenGL/Vulkan、独占全屏或反作弊应用。确定性测试不能替代游戏兼容性、开销及准确性验收，原发布性能门禁仍未放行。
 
@@ -155,6 +156,7 @@ Automatic updates are off by default. When enabled, they use this repository's `
 - **Follow foreground** queries only the process owning the current foreground window, excludes this tool, and does not enumerate all processes to find it. Alternatively use **Selected process**: highlight the game on Processes and click “Use as FPS target”. Highlighting alone does not retarget capture; choosing a target does not enable FPS.
 - Manual targets are verified by PID and creation time and retained only for the current run. Exited processes, reused PIDs and unverifiable identities cannot provide a reading. Select again after restarting the game or tool; manual PIDs are not persisted across restarts.
 - The metric is the **successful DirectX DXGI / D3D9 Present submission rate** for verified event formats, not display Hz, UI refresh rate, displayed FPS or generated frames. No valid events, insufficient permissions, unsupported APIs or event loss produce `—` and the actual state, never invented 0/60 FPS.
+- **Community customization:** The community maintainer added FPS monitoring for personal use. It is a community-specific feature and is off by default.
 - Collection uses an owned Windows ETW session filtered by target process and event, without game injection/hooks, component installation or new drivers. With FPS off or no visible Overview/overlay demand, capture does not start. Processes, Settings, compact mode and a hidden/minimized main window pause FPS when no FPS overlay needs it; changing targets invalidates the old reading immediately.
 - **Verification boundary:** native ETW boundaries and real games have not yet been exercised for this new feature. OpenGL/Vulkan, exclusive fullscreen and anti-cheat applications are not guaranteed. Deterministic tests do not establish game compatibility, overhead or accuracy; the existing release performance gates remain unpassed.
 

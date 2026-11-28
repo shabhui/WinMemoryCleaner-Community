@@ -3,202 +3,380 @@
     FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="{Binding FontSize}" Title="{Binding Title}" Icon="/WinMemoryCleaner.Community;component/Resources/Images/win-memory-cleaner.ico"
     Topmost="{Binding AlwaysOnTop}" FlowDirection="{Binding Path=(local:Localizer.Language).Direction}" FocusManager.FocusedElement="{Binding ElementName=Optimize}" MouseDown="OnWindowMouseDown" Height="700" Width="960" MinHeight="520" MinWidth="760" ResizeMode="CanResizeWithGrip" WindowStyle="None" WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
     <Border BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="1">
-    <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <Grid Margin="20,0,12,0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Image Source="/WinMemoryCleaner.Community;component/Resources/Images/win-memory-cleaner.ico" Width="24" Height="24" ToolTip="{x:Static local:Constants+App.Attribution}"/>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="16" Margin="10,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="?" Padding="10,6" Click="OnHelpButtonClick" ToolTip="{Binding Monitoring.Labels[Help], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}">
-                    <Button.Resources><ContextMenu x:Key="HelpContextMenu">
-                        <MenuItem Command="{Binding NavigateUriCommand}" CommandParameter="{x:Static local:Constants+App+Repository.AboutUri}" Header="{Binding Path=(local:Localizer.String).About}"/>
-                        <MenuItem Click="OnResetSettingsToDefaultConfigurationClick" Header="{Binding Path=(local:Localizer.String).Reset}"/>
-                        <MenuItem Click="OnDonateMenuItemClick" Header="{Binding Path=(local:Localizer.String).Donate}"/>
-                    </ContextMenu></Button.Resources>
-                </Button>
-                <CheckBox IsChecked="{Binding CompactMode}" Content="{Binding Monitoring.Labels[Compact], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" BorderBrush="{DynamicResource SecondaryDisabled}" Margin="12,0"/>
-                <Button Content="—" Padding="10,6" Click="OnMinimizeButtonClick" ToolTip="{Binding Path=(local:Localizer.String).Minimize}" Margin="0,0,4,0"/>
-                <Button Content="×" Padding="10,6" Click="OnCloseButtonClick" ToolTip="{Binding Path=(local:Localizer.String).Close}"/>
-            </StackPanel>
-        </Grid>
-        <Grid x:Name="MonitorHost" Grid.Row="1" DataContext="{Binding Monitoring, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Margin="20,0,20,0"
-              Visibility="{Binding DataContext.CompactMode, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <DockPanel Margin="0,0,0,12" LastChildFill="False">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="OverviewFpsToggle" Content="{Binding Labels[FpsShort]}" IsChecked="{Binding ShowFps}" ToolTip="{Binding Labels[FpsNote]}" Margin="0,0,16,0"/>
-                    <TextBlock Text="{Binding Labels[Refresh]}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <ComboBox ItemsSource="{Binding RefreshChoices}" SelectedItem="{Binding RefreshSeconds}" MinWidth="46"/>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <!-- Title Bar -->
+            <Grid Margin="20,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="/WinMemoryCleaner.Community;component/Resources/Images/win-memory-cleaner.ico" Width="22" Height="22" ToolTip="{x:Static local:Constants+App.Attribution}"/>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
-                <RadioButton x:Name="OverviewNav" Content="{Binding Labels[Overview]}" IsChecked="True" Tag="0" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
-                <RadioButton x:Name="ProcessNav" Content="{Binding Labels[Processes]}" Tag="1" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
-                <RadioButton x:Name="SettingsNav" Content="{Binding Labels[Settings]}" Tag="2" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
-            </DockPanel>
-            <ScrollViewer x:Name="OverviewPage" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="0,0,12,8">
-                    <Border Style="{StaticResource MonitorMetricPanel}" Margin="0,0,0,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <TextBlock Text="{Binding Labels[Memory]}" Foreground="{DynamicResource SecondaryDisabled}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding MemoryText}" Style="{StaticResource MonitorMetricValue}" FontSize="30" VerticalAlignment="Center"/>
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}">
-                                <TextBlock Text="{Binding Path=(local:Localizer.String).Used}" Foreground="{DynamicResource SecondaryDisabled}"/>
-                                <TextBlock Text="{Binding Computer.Memory.Physical.Used.Value, StringFormat={}{0:0.0}}" Margin="10,0,4,0"/><TextBlock Text="{Binding Computer.Memory.Physical.Used.Unit}"/>
-                                <TextBlock Text=" / " Margin="8,0"/><TextBlock Text="{Binding Computer.Memory.Physical.Total.Value, StringFormat={}{0:0.0}}" Margin="0,0,4,0"/><TextBlock Text="{Binding Computer.Memory.Physical.Total.Unit}"/>
-                            </StackPanel>
-                            <ProgressBar x:Name="MemoryUsageBar" Grid.Row="2" Grid.ColumnSpan="2" Value="{Binding DataContext.Computer.Memory.Physical.Used.Percentage, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Maximum="100" Height="6" Margin="0,12,0,0" Style="{StaticResource MonitorProgress}"/>
-                        </Grid>
-                    </Border>
-                    <Grid x:Name="ResourceCards"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource MonitorMetricPanel}">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <TextBlock Text="{Binding Labels[Cpu]}" Foreground="{DynamicResource SecondaryDisabled}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Labels[TemperatureShort]}" Style="{StaticResource MonitorMetricCaption}" HorizontalAlignment="Right" ToolTip="{Binding CpuTemperatureDetail}"/>
-                                <TextBlock x:Name="CpuValue" Grid.Row="1" Text="{Binding CpuText}" Style="{StaticResource MonitorMetricValue}" Margin="0,8,12,8" ToolTip="{Binding CpuDetail}"/>
-                                <TextBlock x:Name="CpuTemperatureValue" Grid.Row="1" Grid.Column="1" Text="{Binding OverlayCpuTemperatureText}" Style="{StaticResource MonitorMetricTemperature}" MinWidth="48" ToolTip="{Binding CpuTemperatureDetail}"/>
-                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Labels[CpuScope]}" Style="{StaticResource MonitorMetricCaption}" ToolTip="{Binding Labels[Normalized]}"/>
-                            </Grid>
-                        </Border>
-                        <Border Grid.Column="2" Style="{StaticResource MonitorMetricPanel}">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <TextBlock Text="{Binding Labels[Gpu]}" Foreground="{DynamicResource SecondaryDisabled}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Labels[TemperatureShort]}" Style="{StaticResource MonitorMetricCaption}" HorizontalAlignment="Right" ToolTip="{Binding GpuTemperatureDetail}"/>
-                                <TextBlock x:Name="GpuValue" Grid.Row="1" Text="{Binding GpuText}" Style="{StaticResource MonitorMetricValue}" Margin="0,8,12,8" ToolTip="{Binding GpuDetail}"/>
-                                <TextBlock x:Name="GpuTemperatureValue" Grid.Row="1" Grid.Column="1" Text="{Binding OverlayGpuTemperatureText}" Style="{StaticResource MonitorMetricTemperature}" MinWidth="48" ToolTip="{Binding GpuTemperatureDetail}"/>
-                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding GpuName}" Style="{StaticResource MonitorMetricCaption}" ToolTip="{Binding GpuDetail}"/>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                    <Border x:Name="FpsPanel" Style="{StaticResource MonitorMetricPanel}" Margin="0,12,0,0" Visibility="{Binding ShowFps, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <StackPanel><TextBlock Text="{Binding Labels[FpsShort]}" Style="{StaticResource MonitorMetricCaption}"/><TextBlock x:Name="FpsValue" Text="{Binding FpsText}" Style="{StaticResource MonitorMetricValue}"/></StackPanel>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,12,0"><TextBlock Text="{Binding FpsTargetText}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="{Binding FpsDetail}" Style="{StaticResource MonitorMetricCaption}" Margin="0,6,0,0" ToolTip="{Binding Labels[FpsNote]}"/></StackPanel>
-                            <Button x:Name="ChooseFpsTarget" Grid.Column="2" Content="{Binding Labels[FpsChoose]}" Style="{StaticResource MonitorButton}" Click="OnChooseFpsTarget" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-                    <Expander x:Name="OverviewDetails" Header="{Binding Labels[Details]}" IsExpanded="False" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,12,0,0">
-                        <StackPanel Margin="8,4,8,0">
-                            <TextBlock Text="{Binding Labels[Normalized]}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding CpuDetail}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding GpuDetail}" Style="{StaticResource MonitorNote}"/>
-                            <TextBlock Text="{Binding Labels[TemperatureNote]}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding CpuTemperatureDetail}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding GpuTemperatureDetail}" Style="{StaticResource MonitorNote}"/>
-                            <TextBlock Text="{Binding Labels[FpsNote]}" Style="{StaticResource MonitorNote}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox IsChecked="{Binding CompactMode}" Content="{Binding Monitoring.Labels[Compact], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                    <Button Content="?" Style="{StaticResource TitleBarButton}" Click="OnHelpButtonClick" ToolTip="{Binding Monitoring.Labels[Help], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Margin="0,0,2,0">
+                        <Button.Resources>
+                            <ContextMenu x:Key="HelpContextMenu">
+                                <MenuItem Command="{Binding NavigateUriCommand}" CommandParameter="{x:Static local:Constants+App+Repository.AboutUri}" Header="{Binding Path=(local:Localizer.String).About}"/>
+                                <MenuItem Click="OnResetSettingsToDefaultConfigurationClick" Header="{Binding Path=(local:Localizer.String).Reset}"/>
+                                <MenuItem Click="OnDonateMenuItemClick" Header="{Binding Path=(local:Localizer.String).Donate}"/>
+                            </ContextMenu>
+                        </Button.Resources>
+                    </Button>
+                    <Button Content="—" Style="{StaticResource TitleBarButton}" Click="OnMinimizeButtonClick" ToolTip="{Binding Path=(local:Localizer.String).Minimize}" Margin="0,0,2,0"/>
+                    <Button Content="×" Style="{StaticResource TitleBarCloseButton}" FontSize="15" Click="OnCloseButtonClick" ToolTip="{Binding Path=(local:Localizer.String).Close}"/>
+                </StackPanel>
+            </Grid>
+            <!-- Main Content -->
+            <Grid x:Name="MonitorHost" Grid.Row="1" DataContext="{Binding Monitoring, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Margin="20,4,20,0"
+                  Visibility="{Binding DataContext.CompactMode, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- Navigation & Toolbar -->
+                <Border BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,14">
+                    <DockPanel LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox x:Name="OverviewFpsToggle" Content="{Binding Labels[FpsShort]}" IsChecked="{Binding ShowFps}" ToolTip="{Binding Labels[FpsNote]}" Margin="0,0,16,0"/>
+                            <TextBlock Text="{Binding Labels[Refresh]}" Foreground="{DynamicResource SecondaryDisabled}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding RefreshChoices}" SelectedItem="{Binding RefreshSeconds}" MinWidth="54"/>
                         </StackPanel>
-                    </Expander>
-                </StackPanel>
-            </ScrollViewer>
-            <Grid x:Name="ProcessPage" Grid.Row="1" Visibility="Collapsed">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <Grid Margin="0,0,0,8">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <!-- One row for search, count, clear and refresh keeps the table tall enough at the 520px minimum. -->
-                    <DockPanel LastChildFill="True">
-                        <Button DockPanel.Dock="Right" Content="{Binding Labels[RefreshNow]}" Style="{StaticResource MonitorButton}" Click="OnRefreshClick" Margin="8,0,0,0"/>
-                        <Button x:Name="ClearProcessSearch" DockPanel.Dock="Right" Content="{Binding Labels[ClearSearch]}" AutomationProperties.Name="{Binding Labels[ClearSearchName]}" IsEnabled="{Binding CanClearSearch}" Style="{StaticResource MonitorButton}" Padding="10,4" Margin="8,0,0,0" Click="OnClearProcessSearch"/>
-                        <TextBox x:Name="ProcessSearch" DockPanel.Dock="Right" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Labels[Search]}" Style="{StaticResource MonitorSearchBox}" Height="34" MinWidth="200" KeyDown="OnProcessSearchKeyDown"/>
-                        <TextBlock x:Name="ProcessCountDisplay" Text="{Binding ProcessCountText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <RadioButton x:Name="OverviewNav" Content="{Binding Labels[Overview]}" IsChecked="True" Tag="0" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
+                        <RadioButton x:Name="ProcessNav" Content="{Binding Labels[Processes]}" Tag="1" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
+                        <RadioButton x:Name="SettingsNav" Content="{Binding Labels[Settings]}" Tag="2" GroupName="Pages" Style="{StaticResource MonitorNav}" Checked="OnPageChecked"/>
                     </DockPanel>
-                    <TextBlock x:Name="ProcessStatus" Grid.Row="1" Text="{Binding ProcessStatusText}" ToolTip="{Binding ProcessStatusDetail}" Visibility="{Binding HasProcessStatus, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource ProcessStatusText}"/>
-                </Grid>
-                <Grid Grid.Row="1">
-                <DataGrid x:Name="ProcessGrid" ItemsSource="{Binding ProcessesView}" SelectedItem="{Binding SelectedProcess}" IsReadOnly="True" AutoGenerateColumns="False"
-                    CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                    HorizontalGridLinesBrush="{DynamicResource PrimaryBorder}" BorderBrush="{DynamicResource PrimaryBorder}" Background="{DynamicResource PrimaryBackground}"
-                    EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" Sorting="OnProcessSorting">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding Name}" Header="Name" SortMemberPath="Name" Width="*" MinWidth="100" ElementStyle="{StaticResource ProcessCell}"/>
-                        <DataGridTextColumn Binding="{Binding Id}" Header="PID" SortMemberPath="Id" Width="64" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                        <DataGridTextColumn Binding="{Binding MemoryText}" Header="Working set" SortMemberPath="WorkingSetBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                        <DataGridTextColumn Binding="{Binding PrivateText}" Header="Private" SortMemberPath="PrivateBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                        <DataGridTextColumn Binding="{Binding CpuText}" Header="CPU %" SortMemberPath="CpuUsage" Width="74" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                        <DataGridTextColumn Binding="{Binding GpuText}" Header="GPU %" SortMemberPath="GpuUsage" Width="74" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                        <DataGridTextColumn Binding="{Binding GpuMemoryText}" Header="VRAM" SortMemberPath="GpuMemoryBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <TextBlock x:Name="ProcessEmptyState" Text="{Binding ProcessStatusText}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24" Foreground="{DynamicResource SecondaryDisabled}" IsHitTestVisible="False">
-                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
-                        <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding ElementName=ProcessGrid, Path=Items.Count}" Value="0"/><Condition Binding="{Binding HasProcessStatus}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger>
-                    </Style.Triggers></Style></TextBlock.Style>
-                </TextBlock>
-                </Grid>
-                <StackPanel Grid.Row="2">
-                    <TextBlock Text="{Binding Labels[ProcessNote]}" Style="{StaticResource MonitorNote}"/>
-                    <WrapPanel><Button x:Name="TrimSelected" Content="{Binding Labels[Trim]}" Click="OnTrimClick" Style="{StaticResource ProcessActionButton}" Margin="0,0,10,0"/><Button x:Name="TerminateSelected" Content="{Binding Labels[Terminate]}" Click="OnTerminateClick" BorderBrush="#D85A65" Foreground="#D34B58" Style="{StaticResource ProcessActionButton}" Margin="0,0,10,0"/><Button x:Name="TrackSelectedFps" Content="{Binding Labels[FpsTrackSelected]}" Click="OnTrackSelectedFps" IsEnabled="{Binding CanUseSelectedFpsTarget}" Style="{StaticResource MonitorButton}"/></WrapPanel>
-                    <TextBlock Text="{Binding ActionStatus}" TextWrapping="Wrap" Margin="0,8,0,0">
-                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
-                            <DataTrigger Binding="{Binding ActionStatus}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                        </Style.Triggers></Style></TextBlock.Style>
-                    </TextBlock><TextBlock Text="{Binding Labels[TrimNote]}" Style="{StaticResource MonitorNote}"/>
-                </StackPanel>
-            </Grid>
-            <ScrollViewer x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="0,0,12,8">
-                    <Border Style="{StaticResource MonitorPanel}" Margin="0,0,0,16"><StackPanel>
-                        <TextBlock Text="{Binding Labels[Overlay]}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,14"/>
-                        <CheckBox x:Name="OverlayToggle" Content="{Binding Labels[OverlayEnabled]}" IsChecked="{Binding OverlayEnabled}" Click="OnTemperatureFeatureClick" Margin="0,0,0,12"/>
-                        <CheckBox Content="{Binding Labels[ClickThrough]}" IsChecked="{Binding ClickThrough}" Margin="0,0,0,14"/>
-                        <WrapPanel><StackPanel Margin="0,0,18,12"><TextBlock Text="{Binding Labels[Display]}" Style="{StaticResource MonitorLabel}"/><ComboBox ItemsSource="{Binding Displays}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding OverlayScreen}" MinWidth="220" DropDownOpened="OnDisplayDropDown"/></StackPanel>
-                            <StackPanel Margin="0,0,18,12"><TextBlock Text="{Binding Labels[Position]}" Style="{StaticResource MonitorLabel}"/><ComboBox x:Name="OverlayCornerChoice" SelectedIndex="{Binding OverlayCorner}" MinWidth="120"><ComboBoxItem Content="{Binding Labels[TopLeft]}"/><ComboBoxItem Content="{Binding Labels[TopRight]}"/><ComboBoxItem Content="{Binding Labels[BottomLeft]}"/><ComboBoxItem Content="{Binding Labels[BottomRight]}"/><ComboBoxItem Content="{Binding Labels[Custom]}"/></ComboBox></StackPanel>
-                            <StackPanel Margin="0,0,18,12"><TextBlock Text="{Binding Labels[Layout]}" Style="{StaticResource MonitorLabel}"/><ComboBox x:Name="OverlayLayoutChoice" SelectedIndex="{Binding OverlayLayout}" MinWidth="140"><ComboBoxItem Content="{Binding Labels[Horizontal]}"/><ComboBoxItem Content="{Binding Labels[Vertical]}"/></ComboBox></StackPanel>
-                            <Button Content="{Binding Labels[Drag]}" Style="{StaticResource MonitorButton}" Click="OnDragOverlay" VerticalAlignment="Bottom" Margin="0,0,0,12"/>
+                </Border>
+                <!-- Page 0: Overview -->
+                <ScrollViewer x:Name="OverviewPage" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,8,12">
+                        <!-- Memory Card -->
+                        <Border Style="{StaticResource MonitorMetricPanel}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{Binding Labels[Memory]}" Style="{StaticResource MonitorLabel}" Margin="0"/>
+                                <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding MemoryText}" Style="{StaticResource MonitorMetricValue}" FontSize="34" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}">
+                                    <TextBlock Text="{Binding Path=(local:Localizer.String).Used}" Foreground="{DynamicResource SecondaryDisabled}"/>
+                                    <TextBlock Text="{Binding Computer.Memory.Physical.Used.Value, StringFormat={}{0:0.0}}" FontWeight="SemiBold" Margin="8,0,3,0"/>
+                                    <TextBlock Text="{Binding Computer.Memory.Physical.Used.Unit}" Foreground="{DynamicResource SecondaryDisabled}"/>
+                                    <TextBlock Text="/" Foreground="{DynamicResource SecondaryDisabled}" Margin="8,0"/>
+                                    <TextBlock Text="{Binding Computer.Memory.Physical.Total.Value, StringFormat={}{0:0.0}}" Margin="0,0,3,0"/>
+                                    <TextBlock Text="{Binding Computer.Memory.Physical.Total.Unit}" Foreground="{DynamicResource SecondaryDisabled}"/>
+                                </StackPanel>
+                                <ProgressBar x:Name="MemoryUsageBar" Grid.Row="2" Grid.ColumnSpan="2" Value="{Binding DataContext.Computer.Memory.Physical.Used.Percentage, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Maximum="100" Height="8" Margin="0,14,0,0" Style="{StaticResource MonitorProgress}"/>
+                            </Grid>
+                        </Border>
+                        <!-- CPU & GPU Cards -->
+                        <Grid x:Name="ResourceCards">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource MonitorMetricPanel}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{Binding Labels[Cpu]}" Style="{StaticResource MonitorLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Labels[TemperatureShort]}" Style="{StaticResource MonitorMetricCaption}" HorizontalAlignment="Right" ToolTip="{Binding CpuTemperatureDetail}"/>
+                                    <TextBlock x:Name="CpuValue" Grid.Row="1" Text="{Binding CpuText}" Style="{StaticResource MonitorMetricValue}" Margin="0,8,12,8" ToolTip="{Binding CpuDetail}"/>
+                                    <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource AccentSoftTint}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="CpuTemperatureValue" Text="{Binding OverlayCpuTemperatureText}" Style="{StaticResource MonitorMetricTemperature}" MinWidth="42" ToolTip="{Binding CpuTemperatureDetail}"/>
+                                    </Border>
+                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Labels[CpuScope]}" Style="{StaticResource MonitorMetricCaption}" ToolTip="{Binding Labels[Normalized]}"/>
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource MonitorMetricPanel}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{Binding Labels[Gpu]}" Style="{StaticResource MonitorLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Labels[TemperatureShort]}" Style="{StaticResource MonitorMetricCaption}" HorizontalAlignment="Right" ToolTip="{Binding GpuTemperatureDetail}"/>
+                                    <TextBlock x:Name="GpuValue" Grid.Row="1" Text="{Binding GpuText}" Style="{StaticResource MonitorMetricValue}" Margin="0,8,12,8" ToolTip="{Binding GpuDetail}"/>
+                                    <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource AccentSoftTint}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="GpuTemperatureValue" Text="{Binding OverlayGpuTemperatureText}" Style="{StaticResource MonitorMetricTemperature}" MinWidth="42" ToolTip="{Binding GpuTemperatureDetail}"/>
+                                    </Border>
+                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding GpuName}" Style="{StaticResource MonitorMetricCaption}" ToolTip="{Binding GpuDetail}"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <!-- FPS Card -->
+                        <Border x:Name="FpsPanel" Style="{StaticResource MonitorMetricPanel}" Margin="0,12,0,0" Visibility="{Binding ShowFps, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="96"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Labels[FpsShort]}" Style="{StaticResource MonitorLabel}" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="FpsValue" Text="{Binding FpsText}" Style="{StaticResource MonitorMetricValue}" Foreground="{DynamicResource Accent}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,14,0">
+                                    <TextBlock Text="{Binding FpsTargetText}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding FpsDetail}" Style="{StaticResource MonitorMetricCaption}" Margin="0,4,0,0" ToolTip="{Binding Labels[FpsNote]}"/>
+                                </StackPanel>
+                                <Button x:Name="ChooseFpsTarget" Grid.Column="2" Content="{Binding Labels[FpsChoose]}" Style="{StaticResource MonitorButton}" Click="OnChooseFpsTarget" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <!-- Details Expander -->
+                        <Expander x:Name="OverviewDetails" Header="{Binding Labels[Details]}" IsExpanded="False" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,12,0,0">
+                            <Border Background="{DynamicResource SecondaryBackground}" BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Labels[Normalized]}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding Labels[TemperatureNote]}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding CpuTemperatureDetail}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding GpuTemperatureDetail}" Style="{StaticResource MonitorNote}"/>
+                                    <TextBlock Text="{Binding Labels[FpsNote]}" Style="{StaticResource MonitorNote}"/>
+                                </StackPanel>
+                            </Border>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+                <!-- Page 1: Processes -->
+                <Grid x:Name="ProcessPage" Grid.Row="1" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right" Content="{Binding Labels[RefreshNow]}" Style="{StaticResource MonitorButton}" Click="OnRefreshClick" Margin="8,0,0,0"/>
+                            <Button x:Name="ClearProcessSearch" DockPanel.Dock="Right" Content="{Binding Labels[ClearSearch]}" AutomationProperties.Name="{Binding Labels[ClearSearchName]}" IsEnabled="{Binding CanClearSearch}" Style="{StaticResource MonitorButton}" Padding="12,4" Margin="8,0,0,0" Click="OnClearProcessSearch"/>
+                            <TextBox x:Name="ProcessSearch" DockPanel.Dock="Right" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Labels[Search]}" Style="{StaticResource MonitorSearchBox}" Height="34" MinWidth="220" KeyDown="OnProcessSearchKeyDown"/>
+                            <TextBlock x:Name="ProcessCountDisplay" Text="{Binding ProcessCountText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        </DockPanel>
+                        <TextBlock x:Name="ProcessStatus" Grid.Row="1" Text="{Binding ProcessStatusText}" ToolTip="{Binding ProcessStatusDetail}" Visibility="{Binding HasProcessStatus, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource ProcessStatusText}"/>
+                    </Grid>
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource PrimaryBackground}" Padding="1">
+                        <Grid>
+                            <DataGrid x:Name="ProcessGrid" ItemsSource="{Binding ProcessesView}" SelectedItem="{Binding SelectedProcess}" IsReadOnly="True" AutoGenerateColumns="False"
+                                CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                HorizontalGridLinesBrush="{DynamicResource PrimaryBorder}" BorderThickness="0" Background="Transparent"
+                                EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" Sorting="OnProcessSorting">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Binding="{Binding Name}" Header="Name" SortMemberPath="Name" Width="*" MinWidth="100" ElementStyle="{StaticResource ProcessCell}"/>
+                                    <DataGridTextColumn Binding="{Binding Id}" Header="PID" SortMemberPath="Id" Width="64" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                    <DataGridTextColumn Binding="{Binding MemoryText}" Header="Working set" SortMemberPath="WorkingSetBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                    <DataGridTextColumn Binding="{Binding PrivateText}" Header="Private" SortMemberPath="PrivateBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                    <DataGridTextColumn Binding="{Binding CpuText}" Header="CPU %" SortMemberPath="CpuUsage" Width="74" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                    <DataGridTextColumn Binding="{Binding GpuText}" Header="GPU %" SortMemberPath="GpuUsage" Width="74" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                    <DataGridTextColumn Binding="{Binding GpuMemoryText}" Header="VRAM" SortMemberPath="GpuMemoryBytes" Width="108" ElementStyle="{StaticResource ProcessNumber}" HeaderStyle="{StaticResource NumericColumnHeader}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="ProcessEmptyState" Text="{Binding ProcessStatusText}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24" Foreground="{DynamicResource SecondaryDisabled}" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding ElementName=ProcessGrid, Path=Items.Count}" Value="0"/>
+                                                    <Condition Binding="{Binding HasProcessStatus}" Value="True"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="2" Margin="0,8,0,6">
+                        <WrapPanel Margin="0,2,0,4">
+                            <Button x:Name="TrimSelected" Content="{Binding Labels[Trim]}" Click="OnTrimClick" Style="{StaticResource ProcessActionButton}" Margin="0,0,10,0"/>
+                            <Button x:Name="TerminateSelected" Content="{Binding Labels[Terminate]}" Click="OnTerminateClick" Style="{StaticResource DangerActionButton}" Margin="0,0,10,0"/>
+                            <Button x:Name="TrackSelectedFps" Content="{Binding Labels[FpsTrackSelected]}" Click="OnTrackSelectedFps" IsEnabled="{Binding CanUseSelectedFpsTarget}" Style="{StaticResource MonitorButton}"/>
                         </WrapPanel>
-                        <TextBlock Text="{Binding Labels[Items]}" Style="{StaticResource MonitorLabel}"/>
-                        <WrapPanel><CheckBox Content="{Binding Labels[Cpu]}" IsChecked="{Binding ShowCpu}" Margin="0,0,18,10"/><CheckBox Content="{Binding Labels[Gpu]}" IsChecked="{Binding ShowGpu}" Margin="0,0,18,10"/><CheckBox Content="{Binding Labels[Memory]}" IsChecked="{Binding ShowMemory}" Margin="0,0,18,10"/><CheckBox x:Name="CpuTemperatureToggle" Content="{Binding Labels[CpuTemperature]}" IsChecked="{Binding ShowCpuTemperature}" Click="OnTemperatureFeatureClick" Margin="0,0,18,10"/><CheckBox Content="{Binding Labels[GpuTemperature]}" IsChecked="{Binding ShowGpuTemperature}" Margin="0,0,18,10"/><CheckBox x:Name="FpsToggle" Content="{Binding Labels[Fps]}" IsChecked="{Binding ShowFps}" Margin="0,0,18,10"/></WrapPanel>
-                        <WrapPanel Margin="0,4,0,8">
-                            <StackPanel Margin="0,0,18,8"><TextBlock Text="{Binding Labels[FpsTarget]}" Style="{StaticResource MonitorLabel}"/><ComboBox x:Name="FpsTargetModeChoice" SelectedIndex="{Binding FpsTargetMode}" IsEnabled="{Binding ShowFps}" MinWidth="180"><ComboBoxItem Content="{Binding Labels[FpsForeground]}"/><ComboBoxItem Content="{Binding Labels[FpsManual]}"/></ComboBox></StackPanel>
-                            <Button Content="{Binding Labels[FpsChoose]}" Click="OnChooseFpsTarget" Style="{StaticResource MonitorButton}" Margin="0,0,10,8" VerticalAlignment="Bottom"/>
-                            <Button Content="{Binding Labels[FpsClearTarget]}" Click="OnClearFpsTarget" IsEnabled="{Binding HasFpsTarget}" Style="{StaticResource MonitorButton}" Margin="0,0,0,8" VerticalAlignment="Bottom"/>
-                        </WrapPanel>
-                        <TextBlock Text="{Binding FpsTargetText}" Style="{StaticResource MonitorMetricCaption}" Margin="0,0,0,10"/>
-                        <TextBlock x:Name="TemperatureStatus" Text="{Binding TemperatureStatusText}" ToolTip="{Binding TemperatureStatusDetail}" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                        <WrapPanel>
-                            <Button x:Name="InstallTemperatureDriver" Content="{Binding Labels[InstallSensorDriver]}" Click="OnInstallTemperatureDriver" IsEnabled="{Binding CanInstallDriver}" Style="{StaticResource MonitorButton}" Margin="0,0,10,8"/>
-                            <Button x:Name="SelectTemperatureDriverInstaller" Content="{Binding Labels[SelectSensorInstaller]}" Click="OnSelectTemperatureDriverInstaller" IsEnabled="{Binding CanInstallDriver}" Style="{StaticResource MonitorButton}" Margin="0,0,10,8"/>
-                            <Button x:Name="CancelTemperatureDriverPreparation" Content="{Binding Labels[CancelSensorPreparation]}" Click="OnCancelTemperatureDriverPreparation" IsEnabled="{Binding CanCancelDriverPreparation}" Style="{StaticResource MonitorButton}" Margin="0,0,0,8"/>
-                        </WrapPanel>
-                        <Button x:Name="ShowMonitorOnly" Content="{Binding Labels[OnlyMonitor]}" Click="OnMonitorOnlyClick" Style="{StaticResource MonitorButton}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                        <Expander Header="{Binding Labels[Details]}" IsExpanded="False" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,12,0,0"><StackPanel Margin="8,4,8,0">
-                            <TextBlock Text="{Binding Labels[SensorInstallerSourceNote]}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding Labels[OverlayNote]}" Style="{StaticResource MonitorNote}"/>
-                            <TextBlock Text="{Binding Labels[FpsNote]}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding Labels[FpsSelectionNote]}" Style="{StaticResource MonitorNote}"/><TextBlock Text="{Binding Labels[MonitorOnlyNote]}" Style="{StaticResource MonitorNote}"/>
-                        </StackPanel></Expander>
-                    </StackPanel></Border>
-                    <ContentControl x:Name="SettingsHost"/>
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
-        <Border Grid.Row="2" BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="0,1,0,0" Padding="20,14">
-            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <!-- Hidden (not Collapsed) keeps the footer height stable while progress replaces the summary. -->
-                <StackPanel x:Name="MemorySummary" VerticalAlignment="Center">
-                    <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsOptimizationRunning}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <TextBlock x:Name="CompactMemoryUsage" Visibility="{Binding CompactMode, Converter={StaticResource BooleanToVisibilityConverter}}" TextTrimming="CharacterEllipsis" Margin="0,0,14,0">
-                        <TextBlock.Text><MultiBinding StringFormat="{}{0} {1}% · {2:0.#} {3} / {4:0.#} {5}">
-                            <Binding Path="(local:Localizer.String).PhysicalMemory"/><Binding Path="Computer.Memory.Physical.Used.Percentage"/>
-                            <Binding Path="Computer.Memory.Physical.Used.Value"/><Binding Path="Computer.Memory.Physical.Used.Unit"/>
-                            <Binding Path="Computer.Memory.Physical.Total.Value"/><Binding Path="Computer.Memory.Physical.Total.Unit"/>
-                        </MultiBinding></TextBlock.Text>
-                    </TextBlock>
-                    <TextBlock Visibility="{Binding ShowVirtualMemory, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <TextBlock.Text><MultiBinding StringFormat="{}{0} ({1:0.#} {2})"><Binding Path="(local:Localizer.String).VirtualMemory"/><Binding Path="Computer.Memory.Virtual.Total.Value"/><Binding Path="Computer.Memory.Virtual.Total.Unit"/></MultiBinding></TextBlock.Text>
-                    </TextBlock>
-                    <TextBlock Text="{Binding Monitoring.Labels[ResourceShortNote], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" ToolTip="{Binding Monitoring.Labels[ResourceNote], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Foreground="{DynamicResource SecondaryDisabled}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,14,0" Visibility="{Binding CompactMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
-                </StackPanel>
-                <StackPanel x:Name="OptimizationProgressPanel" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="{Binding IsOptimizationRunning, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <DockPanel LastChildFill="True">
-                        <TextBlock x:Name="OptimizationElapsed" DockPanel.Dock="Right" Foreground="{DynamicResource SecondaryDisabled}" Margin="12,0,0,0"/>
-                        <TextBlock x:Name="OptimizationCount" DockPanel.Dock="Right" Margin="12,0,0,0">
-                            <TextBlock.Text><MultiBinding StringFormat="{}{0} / {1}"><Binding Path="OptimizationProgressValue"/><Binding Path="OptimizationProgressTotal"/></MultiBinding></TextBlock.Text>
+                        <TextBlock Text="{Binding ActionStatus}" TextWrapping="Wrap" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActionStatus}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
                         </TextBlock>
-                        <TextBlock x:Name="OptimizationStep" Text="{Binding OptimizationProgressStep}" TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
-                    <ProgressBar x:Name="OptimizationProgressBar" Maximum="{Binding OptimizationProgressTotal, Mode=OneWay}" Value="{Binding OptimizationProgressValue, Mode=OneWay}" Height="6" Margin="0,8,0,0" Style="{StaticResource MonitorProgress}"/>
-                </StackPanel>
-                <Button x:Name="Optimize" Grid.Column="1" Content="{Binding Path=(local:Localizer.String).Optimize}" Command="{Binding OptimizeCommand}" IsEnabled="{Binding CanOptimize}" Padding="26,12" BorderBrush="{DynamicResource Accent}" Style="{StaticResource MonitorButton}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Labels[ProcessNote]}" Style="{StaticResource MonitorNote}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding Labels[TrimNote]}" Style="{StaticResource MonitorNote}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
+                <!-- Page 2: Settings -->
+                <ScrollViewer x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,8,12">
+                        <Border Style="{StaticResource MonitorPanel}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Labels[Overlay]}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                                <WrapPanel Margin="0,0,0,10">
+                                    <CheckBox x:Name="OverlayToggle" Content="{Binding Labels[OverlayEnabled]}" IsChecked="{Binding OverlayEnabled}" Click="OnTemperatureFeatureClick" Margin="0,0,22,8"/>
+                                    <CheckBox Content="{Binding Labels[ClickThrough]}" IsChecked="{Binding ClickThrough}" Margin="0,0,0,8"/>
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,16,12">
+                                        <TextBlock Text="{Binding Labels[Display]}" Style="{StaticResource MonitorLabel}"/>
+                                        <ComboBox ItemsSource="{Binding Displays}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding OverlayScreen}" MinWidth="220" DropDownOpened="OnDisplayDropDown"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,16,12">
+                                        <TextBlock Text="{Binding Labels[Position]}" Style="{StaticResource MonitorLabel}"/>
+                                        <ComboBox x:Name="OverlayCornerChoice" SelectedIndex="{Binding OverlayCorner}" MinWidth="120">
+                                            <ComboBoxItem Content="{Binding Labels[TopLeft]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[TopRight]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[BottomLeft]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[BottomRight]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[Custom]}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,16,12">
+                                        <TextBlock Text="{Binding Labels[Layout]}" Style="{StaticResource MonitorLabel}"/>
+                                        <ComboBox x:Name="OverlayLayoutChoice" SelectedIndex="{Binding OverlayLayout}" MinWidth="130">
+                                            <ComboBoxItem Content="{Binding Labels[Horizontal]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[Vertical]}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <Button Content="{Binding Labels[Drag]}" Style="{StaticResource MonitorButton}" Click="OnDragOverlay" VerticalAlignment="Bottom" Margin="0,0,0,12"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Labels[Items]}" Style="{StaticResource MonitorLabel}"/>
+                                <WrapPanel Margin="0,0,0,4">
+                                    <CheckBox Content="{Binding Labels[Cpu]}" IsChecked="{Binding ShowCpu}" Margin="0,0,18,10"/>
+                                    <CheckBox Content="{Binding Labels[Gpu]}" IsChecked="{Binding ShowGpu}" Margin="0,0,18,10"/>
+                                    <CheckBox Content="{Binding Labels[Memory]}" IsChecked="{Binding ShowMemory}" Margin="0,0,18,10"/>
+                                    <CheckBox x:Name="CpuTemperatureToggle" Content="{Binding Labels[CpuTemperature]}" IsChecked="{Binding ShowCpuTemperature}" Click="OnTemperatureFeatureClick" Margin="0,0,18,10"/>
+                                    <CheckBox Content="{Binding Labels[GpuTemperature]}" IsChecked="{Binding ShowGpuTemperature}" Margin="0,0,18,10"/>
+                                    <CheckBox x:Name="FpsToggle" Content="{Binding Labels[Fps]}" IsChecked="{Binding ShowFps}" Margin="0,0,18,10"/>
+                                </WrapPanel>
+                                <WrapPanel Margin="0,4,0,6">
+                                    <StackPanel Margin="0,0,16,8">
+                                        <TextBlock Text="{Binding Labels[FpsTarget]}" Style="{StaticResource MonitorLabel}"/>
+                                        <ComboBox x:Name="FpsTargetModeChoice" SelectedIndex="{Binding FpsTargetMode}" IsEnabled="{Binding ShowFps}" MinWidth="180">
+                                            <ComboBoxItem Content="{Binding Labels[FpsForeground]}"/>
+                                            <ComboBoxItem Content="{Binding Labels[FpsManual]}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <Button Content="{Binding Labels[FpsChoose]}" Click="OnChooseFpsTarget" Style="{StaticResource MonitorButton}" Margin="0,0,10,8" VerticalAlignment="Bottom"/>
+                                    <Button Content="{Binding Labels[FpsClearTarget]}" Click="OnClearFpsTarget" IsEnabled="{Binding HasFpsTarget}" Style="{StaticResource MonitorButton}" Margin="0,0,0,8" VerticalAlignment="Bottom"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding FpsTargetText}" Style="{StaticResource MonitorMetricCaption}" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="TemperatureStatus" Text="{Binding TemperatureStatusText}" ToolTip="{Binding TemperatureStatusDetail}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,2,0,10"/>
+                                <WrapPanel>
+                                    <Button x:Name="InstallTemperatureDriver" Content="{Binding Labels[InstallSensorDriver]}" Click="OnInstallTemperatureDriver" IsEnabled="{Binding CanInstallDriver}" Style="{StaticResource MonitorButton}" Margin="0,0,10,8"/>
+                                    <Button x:Name="SelectTemperatureDriverInstaller" Content="{Binding Labels[SelectSensorInstaller]}" Click="OnSelectTemperatureDriverInstaller" IsEnabled="{Binding CanInstallDriver}" Style="{StaticResource MonitorButton}" Margin="0,0,10,8"/>
+                                    <Button x:Name="CancelTemperatureDriverPreparation" Content="{Binding Labels[CancelSensorPreparation]}" Click="OnCancelTemperatureDriverPreparation" IsEnabled="{Binding CanCancelDriverPreparation}" Style="{StaticResource MonitorButton}" Margin="0,0,0,8"/>
+                                </WrapPanel>
+                                <Button x:Name="ShowMonitorOnly" Content="{Binding Labels[OnlyMonitor]}" Click="OnMonitorOnlyClick" Style="{StaticResource MonitorButton}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                                <Expander Header="{Binding Labels[Details]}" IsExpanded="False" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,12,0,0">
+                                    <StackPanel Margin="8,6,8,0">
+                                        <TextBlock Text="{Binding Labels[SensorInstallerSourceNote]}" Style="{StaticResource MonitorNote}"/>
+                                        <TextBlock Text="{Binding Labels[OverlayNote]}" Style="{StaticResource MonitorNote}"/>
+                                        <TextBlock Text="{Binding Labels[FpsNote]}" Style="{StaticResource MonitorNote}"/>
+                                        <TextBlock Text="{Binding Labels[FpsSelectionNote]}" Style="{StaticResource MonitorNote}"/>
+                                        <TextBlock Text="{Binding Labels[MonitorOnlyNote]}" Style="{StaticResource MonitorNote}"/>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                        <ContentControl x:Name="SettingsHost"/>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
-        </Border>
-        <ResizeGrip x:Name="WindowResizeGrip" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="14" Height="14"/>
-    </Grid>
+            <!-- Footer Bar -->
+            <Border Grid.Row="2" Background="{DynamicResource SecondaryBackground}" BorderBrush="{DynamicResource PrimaryBorder}" BorderThickness="0,1,0,0" Padding="20,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Hidden (not Collapsed) keeps the footer height stable while progress replaces the summary. -->
+                    <StackPanel x:Name="MemorySummary" VerticalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsOptimizationRunning}" Value="True">
+                                        <Setter Property="Visibility" Value="Hidden"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock x:Name="CompactMemoryUsage" Visibility="{Binding CompactMode, Converter={StaticResource BooleanToVisibilityConverter}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,14,0">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0} {1}% · {2:0.#} {3} / {4:0.#} {5}">
+                                    <Binding Path="(local:Localizer.String).PhysicalMemory"/>
+                                    <Binding Path="Computer.Memory.Physical.Used.Percentage"/>
+                                    <Binding Path="Computer.Memory.Physical.Used.Value"/>
+                                    <Binding Path="Computer.Memory.Physical.Used.Unit"/>
+                                    <Binding Path="Computer.Memory.Physical.Total.Value"/>
+                                    <Binding Path="Computer.Memory.Physical.Total.Unit"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Visibility="{Binding ShowVirtualMemory, Converter={StaticResource BooleanToVisibilityConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryDisabled}" Margin="0,2,0,0">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0} ({1:0.#} {2})">
+                                    <Binding Path="(local:Localizer.String).VirtualMemory"/>
+                                    <Binding Path="Computer.Memory.Virtual.Total.Value"/>
+                                    <Binding Path="Computer.Memory.Virtual.Total.Unit"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Monitoring.Labels[ResourceShortNote], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" ToolTip="{Binding Monitoring.Labels[ResourceNote], RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}}" Foreground="{DynamicResource SecondaryDisabled}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,14,0" Visibility="{Binding CompactMode, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+                    </StackPanel>
+                    <StackPanel x:Name="OptimizationProgressPanel" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IsOptimizationRunning, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <DockPanel LastChildFill="True">
+                            <TextBlock x:Name="OptimizationElapsed" DockPanel.Dock="Right" Foreground="{DynamicResource SecondaryDisabled}" FontSize="12" Margin="12,0,0,0"/>
+                            <TextBlock x:Name="OptimizationCount" DockPanel.Dock="Right" FontSize="12" Margin="12,0,0,0">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0} / {1}">
+                                        <Binding Path="OptimizationProgressValue"/>
+                                        <Binding Path="OptimizationProgressTotal"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock x:Name="OptimizationStep" Text="{Binding OptimizationProgressStep}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="OptimizationProgressBar" Maximum="{Binding OptimizationProgressTotal, Mode=OneWay}" Value="{Binding OptimizationProgressValue, Mode=OneWay}" Height="6" Margin="0,8,0,0" Style="{StaticResource MonitorProgress}"/>
+                    </StackPanel>
+                    <Button x:Name="Optimize" Grid.Column="1" Content="{Binding Path=(local:Localizer.String).Optimize}" Command="{Binding OptimizeCommand}" IsEnabled="{Binding CanOptimize}" Style="{StaticResource PrimaryAccentButton}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <ResizeGrip x:Name="WindowResizeGrip" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="14" Height="14"/>
+        </Grid>
     </Border>
 </local:View>

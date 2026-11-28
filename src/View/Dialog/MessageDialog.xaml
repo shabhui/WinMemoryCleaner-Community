@@ -1,4 +1,4 @@
-﻿<local:View x:Class="WinMemoryCleaner.MessageDialog"
+<local:View x:Class="WinMemoryCleaner.MessageDialog"
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
             xmlns:local="clr-namespace:WinMemoryCleaner"
@@ -23,7 +23,7 @@
             BorderBrush="{DynamicResource PrimaryBorder}"
             BorderThickness="1"
             CornerRadius="10"
-            Padding="20">
+            Padding="22">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -31,20 +31,23 @@
             </Grid.RowDefinitions>
             <TextBlock FontWeight="Normal"
                        Grid.Row="0"
+                       MaxWidth="420"
                        Text="{Binding Message}"
                        TextWrapping="Wrap" />
             <StackPanel Grid.Row="1"
                         HorizontalAlignment="Right"
-                        Margin="0, 20, 0, 0"
+                        Margin="0,20,0,0"
                         Orientation="Horizontal">
                 <Button Click="OnLeftButtonClick"
                         Content="{Binding LeftButton.Key}"
-                        Margin="0, 0, 15, 0"
-                        Padding="15, 5, 15, 5"
+                        Margin="0,0,12,0"
+                        Padding="16,7"
                         Visibility="{Binding LeftButton.Key, Converter={StaticResource NullToVisibilityConverter}}" />
                 <Button Click="OnRightButtonClick"
                         Content="{Binding RightButton.Key}"
-                        Padding="15, 5, 15, 5"
+                        Style="{StaticResource PrimaryAccentButton}"
+                        MinHeight="34"
+                        Padding="18,7"
                         Name="RightButton" />
             </StackPanel>
         </Grid>

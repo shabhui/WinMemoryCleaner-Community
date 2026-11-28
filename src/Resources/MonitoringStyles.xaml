@@ -1,95 +1,319 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <!-- Shared Static Brushes (Frozen for zero runtime allocation) -->
+    <SolidColorBrush x:Key="OverlayHoverTint" Color="#18808080" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentSoftTint" Color="#2200AEF7" po:Freeze="True"/>
+    <SolidColorBrush x:Key="DangerAccent" Color="#E05260" po:Freeze="True"/>
+    <SolidColorBrush x:Key="DangerSoftTint" Color="#1CE05260" po:Freeze="True"/>
+    <!-- Buttons -->
     <Style x:Key="MonitorButton" TargetType="Button">
-        <Setter Property="Padding" Value="14,8"/><Setter Property="MinHeight" Value="34"/>
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/><Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorder}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-            <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
-                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate></Setter.Value></Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.82"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PrimaryAccentButton" TargetType="Button" BasedOn="{StaticResource MonitorButton}">
+        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="24,10"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.90"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.78"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="ProcessActionButton" TargetType="Button" BasedOn="{StaticResource MonitorButton}">
         <Setter Property="IsEnabled" Value="{Binding CanActOnSelectedProcess}"/>
     </Style>
+    <Style x:Key="DangerActionButton" TargetType="Button" BasedOn="{StaticResource ProcessActionButton}">
+        <Setter Property="Background" Value="{StaticResource DangerSoftTint}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource DangerAccent}"/>
+        <Setter Property="Foreground" Value="{StaticResource DangerAccent}"/>
+    </Style>
+    <Style x:Key="TitleBarButton" TargetType="Button">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ChromeBorder" Background="{TemplateBinding Background}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ChromeBorder" Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ChromeBorder" Property="Opacity" Value="0.78"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TitleBarCloseButton" TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ChromeBorder" Background="{TemplateBinding Background}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ChromeBorder" Property="Background" Value="#D8404C"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ChromeBorder" Property="Background" Value="#B8323D"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Navigation Tabs -->
+    <Style x:Key="MonitorNav" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="NavBorder" Background="{TemplateBinding Background}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            <Border x:Name="NavIndicator" Height="2" Width="18" CornerRadius="1" Background="Transparent" Margin="0,0,0,2" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                            <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+                            <Setter TargetName="NavIndicator" Property="Background" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Cards & Typography -->
+    <Style x:Key="MonitorPanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="18"/>
+        <Setter Property="CornerRadius" Value="10"/>
+    </Style>
+    <Style x:Key="MonitorMetricPanel" TargetType="Border" BasedOn="{StaticResource MonitorPanel}">
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+    <Style x:Key="MonitorLabel" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="MonitorReading" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="MonitorNote" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,6,0,6"/>
+    </Style>
+    <Style x:Key="MonitorMetricValue" TargetType="TextBlock" BasedOn="{StaticResource MonitorReading}">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+    </Style>
+    <Style x:Key="MonitorMetricTemperature" TargetType="TextBlock" BasedOn="{StaticResource MonitorMetricValue}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Right"/>
+    </Style>
+    <Style x:Key="MonitorMetricCaption" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
     <Style x:Key="ProcessStatusText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-        <Setter Property="MaxHeight" Value="44"/><Setter Property="Margin" Value="0,8,0,0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxHeight" Value="44"/>
+        <Setter Property="Margin" Value="0,8,0,0"/>
     </Style>
-    <Style x:Key="MonitorNav" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/><Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Padding" Value="18,10"/><Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-            <Border x:Name="NavBorder" Background="{TemplateBinding Background}" BorderThickness="0,0,0,2" BorderBrush="Transparent">
-                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/><Setter TargetName="NavBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource SecondaryBackground}"/></Trigger>
-                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate></Setter.Value></Setter>
+    <!-- DataGrid -->
+    <Style x:Key="ProcessCell" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
-    <Style x:Key="MonitorPanel" TargetType="Border"><Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/><Setter Property="Padding" Value="20"/><Setter Property="CornerRadius" Value="6"/></Style>
-    <Style x:Key="MonitorLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
-    <Style x:Key="MonitorReading" TargetType="TextBlock"><Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,10"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
-    <Style x:Key="MonitorNote" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,8,0,8"/></Style>
-    <Style x:Key="MonitorMetricPanel" TargetType="Border" BasedOn="{StaticResource MonitorPanel}"><Setter Property="Padding" Value="16"/></Style>
-    <Style x:Key="MonitorMetricValue" TargetType="TextBlock" BasedOn="{StaticResource MonitorReading}"><Setter Property="Margin" Value="0"/><Setter Property="Typography.NumeralAlignment" Value="Tabular"/></Style>
-    <Style x:Key="MonitorMetricTemperature" TargetType="TextBlock" BasedOn="{StaticResource MonitorMetricValue}"><Setter Property="FontSize" Value="20"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextAlignment" Value="Right"/></Style>
-    <Style x:Key="MonitorMetricCaption" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/><Setter Property="FontSize" Value="12"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
-    <Style x:Key="ProcessCell" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
-    <Style x:Key="ProcessNumber" TargetType="TextBlock" BasedOn="{StaticResource ProcessCell}"><Setter Property="TextAlignment" Value="Right"/></Style>
-    <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/><Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/><Setter Property="Padding" Value="8,10"/><Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
-    <!-- Numeric headers end where their right-aligned values end (both use 8px right padding). -->
+    <Style x:Key="ProcessNumber" TargetType="TextBlock" BasedOn="{StaticResource ProcessCell}">
+        <Setter Property="TextAlignment" Value="Right"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryDisabled}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="10,9"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
     <Style x:Key="NumericColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
         <Setter Property="HorizontalContentAlignment" Value="Right"/>
-        <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Right"/>
-        </DataTemplate></Setter.Value></Setter>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Right"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-    <!-- Themed track: the system ProgressBar track is near-white and was the brightest element in the dark theme. -->
-    <Style x:Key="MonitorProgress" TargetType="ProgressBar">
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource SecondaryBorder}"/>
+    <Style TargetType="DataGridCell">
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
-            <Grid>
-                <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3"/>
-                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left"/>
-            </Grid>
-        </ControlTemplate></Setter.Value></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource AccentSoftTint}"/>
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
-    <!-- Themed search box; the hint repeats the box's accessible name until the user types. -->
+    <Style TargetType="DataGridRow">
+        <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource OverlayHoverTint}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource AccentSoftTint}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- ProgressBar -->
+    <Style x:Key="MonitorProgress" TargetType="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/>
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="4" HorizontalAlignment="Left"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- SearchBox -->
     <Style x:Key="MonitorSearchBox" TargetType="TextBox">
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/><Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorder}"/><Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CaretBrush" Value="{DynamicResource SecondaryForeground}"/><Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
-        <Setter Property="Padding" Value="8,4"/><Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
-            <Border x:Name="SearchBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" SnapsToDevicePixels="True">
-                <Grid>
-                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
-                    <TextBlock x:Name="SearchHint" Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" Margin="{TemplateBinding Padding}"
-                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Foreground="{DynamicResource SecondaryDisabled}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
-                        FontWeight="{TemplateBinding FontWeight}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
-                </Grid>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="Text" Value=""><Setter TargetName="SearchHint" Property="Visibility" Value="Visible"/></Trigger>
-                <Trigger Property="Text" Value="{x:Null}"><Setter TargetName="SearchHint" Property="Visibility" Value="Visible"/></Trigger>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SearchBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="SearchBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate></Setter.Value></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource SecondaryForeground}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="SearchBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                            <TextBlock x:Name="SearchHint" Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Foreground="{DynamicResource SecondaryDisabled}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="SearchHint" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="SearchHint" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="SearchBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="SearchBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-    <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="{DynamicResource SecondaryForeground}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="Black"/></Trigger></Style.Triggers></Style>
-    <Style TargetType="DataGridRow"><Setter Property="Background" Value="{DynamicResource PrimaryBackground}"/><Setter Property="MinHeight" Value="32"/></Style>
 </ResourceDictionary>
